@@ -1,0 +1,925 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>لوحة تحكم — كنيسة مارمرقس أبوتيج</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --gold:#caa74a;--glow:rgba(202,167,74,.22);--dim2:rgba(202,167,74,.12);
+  --bg:#030c18;--bg2:#06111f;--bg3:#0a1a2e;--bg4:#0f2040;
+  --tx:#ede5d4;--txd:rgba(237,229,212,.5);--txf:rgba(237,229,212,.22);
+  --bd:rgba(202,167,74,.18);--bd2:rgba(202,167,74,.09);
+  --gr:#3ecf6e;--re:#e05555;--r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:"Tajawal",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 10% 0%,rgba(202,167,74,.05),transparent),radial-gradient(ellipse 50% 50% at 90% 100%,rgba(202,167,74,.04),transparent);pointer-events:none;z-index:0}
+
+/* HEADER */
+header{flex-shrink:0;z-index:30;background:linear-gradient(180deg,#0a1e34,var(--bg));border-bottom:1px solid var(--bd);padding:11px 22px;display:flex;align-items:center;gap:12px;position:relative}
+.h-x{font-size:24px;color:var(--gold);text-shadow:0 0 14px rgba(202,167,74,.6)}
+.h-t h1{font-size:16px;font-weight:800;color:var(--gold)}
+.h-t p{font-size:10px;color:var(--txd);margin-top:1px}
+#hclk{margin-right:auto;font-size:13px;font-weight:700;color:var(--gold);direction:ltr;letter-spacing:.5px}
+
+/* TABS */
+.tabs{flex-shrink:0;z-index:20;background:var(--bg2);border-bottom:1px solid var(--bd);display:flex;padding:0 22px;overflow-x:auto;gap:1px}
+.tabs::-webkit-scrollbar{height:2px}
+.tabs::-webkit-scrollbar-thumb{background:var(--dim2)}
+.tab{flex-shrink:0;padding:9px 15px;font-size:13px;font-weight:700;color:var(--txd);background:transparent;border:none;border-bottom:3px solid transparent;cursor:pointer;font-family:"Tajawal",sans-serif;transition:all .2s;border-radius:6px 6px 0 0;white-space:nowrap}
+.tab:hover{color:var(--tx);background:var(--dim2)}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);background:var(--bg3)}
+
+/* WORKSPACE */
+.ws{flex:1;overflow:hidden;z-index:10;display:flex;flex-direction:column;min-height:0}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;min-width:0}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--dim2);border-radius:2px}
+
+/* PAGE */
+.page{display:none;padding:18px 22px;flex-direction:column;gap:14px}
+.page.on{display:flex}
+
+/* BOTTOM PREVIEW BAR */
+.preview-bar{flex-shrink:0;background:var(--bg2);border-top:1px solid var(--bd);z-index:20}
+.preview-bar-hd{padding:8px 18px;background:var(--bg3);border-bottom:1px solid var(--bd2);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.preview-bar-hd span{font-size:11px;font-weight:700;color:var(--gold)}
+.preview-bar-hd .exp-all{display:flex;gap:6px;align-items:center}
+.previews-row{padding:10px 18px;display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto}
+.previews-row::-webkit-scrollbar{width:3px}
+.previews-row::-webkit-scrollbar-thumb{background:var(--dim2);border-radius:2px}
+.pv-item{display:flex;align-items:center;gap:10px}
+.pv-label{font-size:11px;font-weight:700;width:130px;flex-shrink:0;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-wrap{flex:1;background:#000;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.05);position:relative}
+.pv-wrap iframe{display:block;width:100%;height:75px;border:none}
+.pv-dl{flex-shrink:0}
+.card{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r);overflow:hidden}
+.card-hd{background:var(--bg3);border-bottom:1px solid var(--bd2);padding:9px 15px;display:flex;align-items:center;gap:8px}
+.card-hd .ico{font-size:14px;color:var(--gold)}
+.card-hd h2{font-size:13px;font-weight:700;color:var(--gold)}
+.card-hd .sub{font-size:11px;color:var(--txd);margin-right:auto}
+.card-bd{padding:15px}
+
+/* FORM */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:11px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.2px}
+.fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;padding:8px 11px;font-size:13px;font-weight:500;color:var(--tx);font-family:"Tajawal",sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;direction:rtl;width:100%}
+.fg input.ltr{direction:ltr}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(202,167,74,.1)}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--txf)}
+.fg .hint{font-size:10px;color:var(--txd);line-height:1.5}
+.fg textarea{resize:vertical;min-height:60px;line-height:1.7}
+
+/* COLOR PICKER */
+.color-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.cpre{width:32px;height:32px;border-radius:6px;border:2px solid var(--bd);cursor:pointer;flex-shrink:0}
+.cchip{width:26px;height:26px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0}
+.cchip:hover{transform:scale(1.15)}
+.cchip.sel{border-color:#fff;transform:scale(1.15)}
+
+/* DAYS CHECKBOXES */
+.days-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.day-cb{display:none}
+.day-lb{display:inline-flex;align-items:center;justify-content:center;width:38px;height:30px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--bd);color:var(--txd);transition:all .15s;background:var(--bg3)}
+.day-cb:checked + .day-lb{background:var(--gold);color:#000;border-color:var(--gold)}
+
+/* PROGRAMS LIST */
+.prog-list{display:flex;flex-direction:column;gap:8px}
+.prog-item{background:var(--bg3);border:1px solid var(--bd2);border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color .2s}
+.prog-item:hover{border-color:var(--bd)}
+.prog-item.active{border-color:var(--gold)}
+.prog-item-hd{padding:10px 13px;display:flex;align-items:center;gap:10px}
+.prog-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.prog-name{font-size:13px;font-weight:700;flex:1}
+.prog-range{font-size:10px;color:var(--txd)}
+.prog-acts{display:flex;gap:5px;margin-right:2px}
+.prog-active-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(62,207,110,.15);color:var(--gr);border:1px solid rgba(62,207,110,.3)}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;font-weight:700;color:var(--gold);padding:7px 12px;text-align:right;background:var(--bg3);border-bottom:1px solid var(--bd2)}
+.tbl td{padding:7px 12px;font-size:12px;border-bottom:1px solid var(--bd2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(202,167,74,.03)}
+.tbl input[type=text]{background:var(--bg3);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;font-size:12px;color:var(--tx);font-family:"Tajawal",sans-serif;outline:none;direction:rtl;transition:border-color .2s}
+.tbl input[type=text].ltr{direction:ltr}
+.tbl input[type=text]:focus{border-color:var(--gold)}
+.tbl input[type=number]{background:var(--bg3);border:1px solid var(--bd);border-radius:6px;padding:5px 7px;font-size:12px;color:var(--tx);font-family:"Tajawal",sans-serif;outline:none;width:52px;text-align:center;direction:ltr}
+.tbl select{background:var(--bg3);border:1px solid var(--bd);border-radius:6px;padding:5px 7px;font-size:12px;color:var(--tx);font-family:"Tajawal",sans-serif;outline:none}
+
+/* BTNS */
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:8px;font-size:12px;font-weight:700;font-family:"Tajawal",sans-serif;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn.gold{background:linear-gradient(135deg,#b8952e,var(--gold));color:#000;box-shadow:0 2px 10px var(--glow)}
+.btn.gold:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(202,167,74,.45)}
+.btn.out{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn.out:hover{background:var(--bg3);border-color:var(--gold);color:var(--gold)}
+.btn.red{background:transparent;color:var(--re);border:1px solid rgba(224,85,85,.28)}
+.btn.red:hover{background:rgba(224,85,85,.1)}
+.btn.sm{padding:5px 10px;font-size:11px}
+.btn.xs{padding:4px 8px;font-size:10px}
+
+/* SEP */
+.sep{height:1px;background:var(--bd2);margin:4px 0}
+.slbl{font-size:11px;font-weight:700;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--bd2)}
+
+/* TOAST */
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(70px);background:linear-gradient(135deg,#0b2818,#0f3322);border:1px solid rgba(62,207,110,.35);color:var(--gr);font-size:12px;font-weight:700;padding:9px 20px;border-radius:30px;z-index:999;transition:transform .3s,opacity .3s;opacity:0;font-family:"Tajawal",sans-serif;white-space:nowrap}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ACTIVE STATUS */
+.status-active{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--gr)}
+.status-active::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gr);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.status-off{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--txd)}
+.status-off::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--txd)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-x">✠</div>
+  <div class="h-t">
+    <h1>لوحة تحكم الشرائط</h1>
+    <p>كنيسة الشهيد العظيم مارمرقس الرسول — أبوتيج</p>
+  </div>
+  <div id="hclk">--:--</div>
+</header>
+
+<div class="tabs">
+  <button class="tab on"  onclick="goTab('programs',this)">📋 البرامج</button>
+  <button class="tab"     onclick="goTab('settings',this)">⚙️ الإعدادات العامة</button>
+  <button class="tab"     onclick="goTab('feasts',this)">📅 الأعياد</button>
+</div>
+
+<div class="ws">
+<div class="content">
+
+<!-- ══════════ PAGE: PROGRAMS ══════════ -->
+<div class="page on" id="pg-programs">
+
+  <div style="display:flex;gap:12px;align-items:flex-start">
+    <!-- قائمة البرامج -->
+    <div style="width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:10px">
+      <div class="card">
+        <div class="card-hd"><span class="ico">📋</span><h2>البرامج</h2></div>
+        <div class="card-bd" style="padding:10px">
+          <div class="prog-list" id="prog-list"></div>
+          <div style="margin-top:10px">
+            <button class="btn out sm" style="width:100%" onclick="addProg()">+ برنامج جديد</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- تفاصيل البرنامج -->
+    <div style="flex:1" id="prog-detail">
+      <div style="display:flex;align-items:center;justify-content:center;height:200px;color:var(--txd);font-size:13px">
+        اختر برنامج من القائمة أو أضف برنامج جديد
+      </div>
+    </div>
+  </div>
+
+</div><!-- /programs -->
+
+<!-- ══════════ PAGE: SETTINGS ══════════ -->
+<div class="page" id="pg-settings">
+
+  <div class="card">
+    <div class="card-hd"><span class="ico">🏛️</span><h2>بيانات الكنيسة</h2></div>
+    <div class="card-bd">
+      <div class="g2">
+        <div class="fg"><label>اسم الكنيسة الكامل</label><input type="text" id="g-church" value="كنيسة الشهيد العظيم مارمرقس الرسول بأبوتيج" oninput="refreshAll()"/></div>
+        <div class="fg"><label>الاسم المختصر (اختياري)</label><input type="text" id="g-church-short" value="" placeholder="مارمرقس أبوتيج" oninput="refreshAll()"/></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="ico">⚙️</span><h2>إعدادات الشريط العامة</h2></div>
+    <div class="card-bd">
+      <div class="g3">
+        <div class="fg"><label>السرعة الافتراضية (px/ث)</label><input type="number" class="ltr" id="g-speed" value="85" min="20" max="400" oninput="refreshAll()"/></div>
+        <div class="fg"><label>الفاصل الافتراضي</label><input type="text" id="g-sep" value="✠" oninput="refreshAll()"/></div>
+        <div class="fg"><label>الصورة الافتراضية</label><input type="text" class="ltr" id="g-defimg" value="aa.jpg" oninput="refreshAll()"/><span class="hint">لما مافيش صورة محددة</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /settings -->
+
+<!-- ══════════ PAGE: FEASTS ══════════ -->
+<div class="page" id="pg-feasts">
+  <div class="card">
+    <div class="card-hd"><span class="ico">📅</span><h2>الأعياد الكبيرة</h2><span class="sub">تتعرف تلقائياً في برنامج أي شريط</span></div>
+    <div style="padding:0"><table class="tbl" id="tbl-feasts"></table></div>
+    <div style="padding:10px 14px;border-top:1px solid var(--bd2)">
+      <button class="btn out sm" onclick="addFeast()">+ إضافة عيد</button>
+    </div>
+  </div>
+</div><!-- /feasts -->
+
+</div><!-- /content -->
+</div><!-- /ws -->
+
+<!-- BOTTOM PREVIEW BAR -->
+<div class="preview-bar">
+  <div class="preview-bar-hd">
+    <span>👁 معاينة الشرائط — بالحجم الكامل</span>
+    <div class="exp-all">
+      <div id="exp-btns-list" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <button class="btn gold sm" onclick="exportAll()">⬇️ تحميل الكل</button>
+    </div>
+  </div>
+  <div class="previews-row" id="previews"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DAYS_SHORT=['أحد','اثنين','ثلا','أربع','خميس','جمعة','سبت'];
+
+// الألوان الجاهزة
+const PRESETS=[
+  {label:'ذهبي',  c:'#caa74a'},
+  {label:'أحمر',  c:'#c0392b'},
+  {label:'أزرق',  c:'#3498db'},
+  {label:'أخضر',  c:'#27ae60'},
+  {label:'بنفسجي',c:'#8e44ad'},
+  {label:'برتقالي',c:'#e67e22'},
+  {label:'فيروزي',c:'#16a085'},
+  {label:'وردي',  c:'#e91e8c'},
+];
+
+const G={ // إعدادات عامة
+  church:'كنيسة الشهيد العظيم مارمرقس الرسول بأبوتيج',
+  churchShort:'',
+  speed:85, sep:'✠', defImg:'aa.jpg'
+};
+
+let feasts=[
+  {m:0,d:7,name:'عيد الميلاد المجيد',img:''},
+  {m:0,d:19,name:'عيد الغطاس',img:''},
+  {m:3,d:5,name:'أحد الشعانين',img:''},
+  {m:3,d:12,name:'عيد القيامة المجيد',img:''},
+  {m:4,d:21,name:'عيد الصعود',img:''},
+  {m:5,d:1,name:'عيد العنصرة',img:''},
+  {m:7,d:22,name:'عيد دخول السيد إلى الهيكل',img:''},
+  {m:10,d:29,name:'عيد الميلاد القبطي',img:''},
+];
+
+// كل برنامج = شريط مستقل
+let programs=[
+  {
+    id:1, name:'قداس عادي', color:'#caa74a', badgeText:'قداس',
+    prefix:'قداس', showAmPm:false, showCoptic:true, showGreg:true,
+    dateMode:'range', dateFrom:'2026-01-01', dateTo:'2026-12-31',
+    activeDays:[0,1,2,3,4,5,6],
+    speed:85, sep:'✠', defImg:'aa.jpg',
+    customText:'',
+    segments:[
+      {name:'أحد الكنوز',    img:'الكنوز.jpg',     fromDate:'2026-02-23', toDate:'2026-03-01'},
+      {name:'أحد التجربة',   img:'التجربة.jpg',    fromDate:'2026-03-02', toDate:'2026-03-08'},
+      {name:'أحد الابن الضال',img:'الابن_الضال.jpg',fromDate:'2026-03-09', toDate:'2026-03-15'},
+      {name:'أحد السامرية',  img:'السامرية.jpg',   fromDate:'2026-03-16', toDate:'2026-03-22'},
+      {name:'أحد المخلع',    img:'المخلع.jpg',     fromDate:'2026-03-23', toDate:'2026-03-29'},
+      {name:'أحد التناصير',  img:'التناصير.jpg',   fromDate:'2026-03-30', toDate:'2026-04-05'},
+      {name:'أحد الشعانين',  img:'الشعانين.jpg',   fromDate:'2026-04-06', toDate:'2026-04-12'},
+    ]
+  },
+  {
+    id:2, name:'رفع بخور', color:'#caa74a', badgeText:'رفع بخور',
+    prefix:'رفع بخور', showAmPm:true, showCoptic:true, showGreg:true,
+    dateMode:'range', dateFrom:'2026-01-01', dateTo:'2026-12-31',
+    activeDays:[0,1,2,3,4,5,6],
+    speed:85, sep:'✠', defImg:'aa.jpg',
+    customText:'',
+    segments:[
+      {name:'أحد الكنوز',    img:'الكنوز.jpg',     fromDate:'2026-02-23', toDate:'2026-03-01'},
+      {name:'أحد التجربة',   img:'التجربة.jpg',    fromDate:'2026-03-02', toDate:'2026-03-08'},
+      {name:'أحد الابن الضال',img:'الابن_الضال.jpg',fromDate:'2026-03-09', toDate:'2026-03-15'},
+      {name:'أحد السامرية',  img:'السامرية.jpg',   fromDate:'2026-03-16', toDate:'2026-03-22'},
+      {name:'أحد المخلع',    img:'المخلع.jpg',     fromDate:'2026-03-23', toDate:'2026-03-29'},
+      {name:'أحد التناصير',  img:'التناصير.jpg',   fromDate:'2026-03-30', toDate:'2026-04-05'},
+      {name:'أحد الشعانين',  img:'الشعانين.jpg',   fromDate:'2026-04-06', toDate:'2026-04-12'},
+    ]
+  }
+];
+let curProg=null; // id البرنامج المفتوح حالياً
+let nextId=10;
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+const AR=s=>s.toString().replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const gv=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+
+function isProgActive(p){
+  const today=new Date();
+  const dow=today.getDay();
+  if(!p.activeDays.includes(dow)) return false;
+  if(p.dateMode==='range'){
+    const d=today.toISOString().slice(0,10);
+    return d>=p.dateFrom && d<=p.dateTo;
+  }
+  return true;
+}
+
+function getActiveSegment(p){
+  const today=new Date().toISOString().slice(0,10);
+  for(const s of (p.segments||[])){
+    if(s.fromDate && s.toDate && today>=s.fromDate && today<=s.toDate) return s;
+  }
+  return null;
+}
+
+// التقويم القبطي
+const CM=["توت","بابه","هاتور","كيهك","طوبه","أمشير","برمهات","برموده","بشنس","بؤونه","أبيب","مسرى","النسيء"];
+function isLeap(y){return(y%4===0&&y%100!==0)||y%400===0}
+function normD(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function diffD(a,b){return Math.floor((normD(a)-normD(b))/864e5)}
+function g2c(date){
+  let y=date.getFullYear(),nd=isLeap(y+1)?12:11,ny=new Date(y,8,nd);
+  if(date<ny){y--;nd=isLeap(y+1)?12:11;ny=new Date(y,8,nd)}
+  const days=diffD(date,ny);
+  let m,v;if(days<360){m=Math.floor(days/30);v=(days%30)+1}else{m=12;v=days-360+1}
+  return{day:v,month:CM[m],year:y-283}
+}
+function fCoptic(d){const c=g2c(d);return AR(c.day)+' '+c.month+' '+AR(c.year)+' ش'}
+function fGreg(d){return AR(d.getDate())+' '+MONTHS[d.getMonth()]+' '+AR(d.getFullYear())+' م'}
+
+// ═══════════════════════════════════════
+// HEADER CLOCK
+// ═══════════════════════════════════════
+function hclk(){
+  const d=new Date();let h=d.getHours();const m=d.getMinutes();
+  const ap=h>=12?'م':'ص';h=h%12||12;
+  document.getElementById('hclk').textContent=h.toString().padStart(2,'0')+':'+m.toString().padStart(2,'0')+' '+ap;
+}
+hclk();setInterval(hclk,15000);
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+function goTab(id,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('pg-'+id).classList.add('on');
+  if(id==='feasts') buildFeastsTbl();
+}
+
+// ═══════════════════════════════════════
+// PROGRAMS LIST
+// ═══════════════════════════════════════
+function buildProgList(){
+  const el=document.getElementById('prog-list');
+  if(!el) return;
+  el.innerHTML='';
+  programs.forEach(p=>{
+    const active=isProgActive(p);
+    const div=document.createElement('div');
+    div.className='prog-item'+(curProg===p.id?' active':'');
+    div.onclick=()=>openProg(p.id);
+    div.innerHTML=`
+      <div class="prog-item-hd">
+        <div class="prog-dot" style="background:${p.color}"></div>
+        <div class="prog-name">${p.name}</div>
+        ${active?'<span class="prog-active-badge">نشط ✔</span>':''}
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function addProg(){
+  const id=nextId++;
+  programs.push({
+    id,name:'برنامج جديد',color:'#caa74a',badgeText:'شريط',
+    prefix:'',showAmPm:false,showCoptic:true,showGreg:true,
+    dateMode:'range',dateFrom:'2026-01-01',dateTo:'2026-12-31',
+    activeDays:[0,1,2,3,4,5,6],
+    speed:85,sep:'✠',defImg:'aa.jpg',
+    customText:'',segments:[]
+  });
+  openProg(id);
+  buildProgList();
+}
+
+function deleteProg(id){
+  if(programs.length<=1){toast('⚠ لازم يكون فيه برنامج واحد على الأقل');return}
+  programs=programs.filter(p=>p.id!==id);
+  if(curProg===id) curProg=null;
+  buildProgList();
+  buildPreviews();
+  document.getElementById('prog-detail').innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:200px;color:var(--txd);font-size:13px">اختر برنامج من القائمة</div>`;
+}
+
+function openProg(id){
+  curProg=id;
+  const p=programs.find(x=>x.id===id);
+  if(!p) return;
+  buildProgList();
+  renderProgDetail(p);
+  buildPreviews();
+}
+
+// ═══════════════════════════════════════
+// PROGRAM DETAIL FORM
+// ═══════════════════════════════════════
+function renderProgDetail(p){
+  const det=document.getElementById('prog-detail');
+  det.innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:12px">
+
+    <!-- الهيدر -->
+    <div class="card">
+      <div class="card-hd">
+        <div style="width:12px;height:12px;border-radius:50%;background:${p.color};flex-shrink:0"></div>
+        <h2 id="pd-name-hd">${p.name}</h2>
+        <span class="sub">${isProgActive(p)?'<span class="status-active">نشط الآن</span>':'<span class="status-off">غير نشط</span>'}</span>
+        <button class="btn red sm" onclick="deleteProg(${p.id})" style="margin-right:auto">🗑 حذف</button>
+      </div>
+    </div>
+
+    <!-- الإعدادات الأساسية -->
+    <div class="card">
+      <div class="card-hd"><span class="ico">⚙️</span><h2>الإعدادات الأساسية</h2></div>
+      <div class="card-bd" style="display:flex;flex-direction:column;gap:12px">
+        <div class="g3">
+          <div class="fg"><label>اسم البرنامج</label>
+            <input type="text" value="${p.name}" oninput="updProg(${p.id},'name',this.value)"/>
+          </div>
+          <div class="fg"><label>البادئة</label>
+            <input type="text" value="${p.prefix}" placeholder="مثال: قداس / رفع بخور" oninput="updProg(${p.id},'prefix',this.value)"/>
+            <span class="hint">تظهر قبل اسم اليوم — اتركها فارغة لو عايز نص حر</span>
+          </div>
+          <div class="fg"><label>نص الـ Badge</label>
+            <input type="text" value="${p.badgeText}" placeholder="قداس" oninput="updProg(${p.id},'badgeText',this.value)"/>
+          </div>
+        </div>
+        <div class="fg"><label>نص مخصص (اختياري — يستبدل البادئة + اليوم)</label>
+          <textarea oninput="updProg(${p.id},'customText',this.value)" placeholder="اكتب هنا لو عايز نص ثابت بدل التلقائي...">${p.customText}</textarea>
+          <span class="hint">لو فارغ: بيتكتب تلقائي من البادئة + اسم اليوم + الأعياد + التواريخ</span>
+        </div>
+        <div class="g3">
+          <div class="fg"><label>اسم الكنيسة في الشريط</label>
+            <select onchange="updProg(${p.id},'churchMode',this.value)">
+              <option value="full" ${(p.churchMode||'full')==='full'?'selected':''}>الاسم الكامل</option>
+              <option value="short" ${p.churchMode==='short'?'selected':''}>الاسم المختصر</option>
+              <option value="none" ${p.churchMode==='none'?'selected':''}>لا يظهر</option>
+            </select>
+          </div>
+          <div class="fg"><label>السرعة (px/ث)</label>
+            <input type="number" class="ltr" value="${p.speed}" min="20" max="400" oninput="updProg(${p.id},'speed',+this.value)"/>
+          </div>
+          <div class="fg"><label>الفاصل</label>
+            <input type="text" value="${p.sep}" oninput="updProg(${p.id},'sep',this.value)"/>
+          </div>
+        </div>
+        <div class="g4">
+          <div class="fg" style="flex-direction:row;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd2)">
+            <input type="checkbox" id="cb-ampm-${p.id}" ${p.showAmPm?'checked':''} onchange="updProg(${p.id},'showAmPm',this.checked)" style="width:auto;direction:ltr"/>
+            <label for="cb-ampm-${p.id}" style="color:var(--tx);font-size:12px;cursor:pointer">باكر / عشية</label>
+          </div>
+          <div class="fg" style="flex-direction:row;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd2)">
+            <input type="checkbox" id="cb-cop-${p.id}" ${p.showCoptic?'checked':''} onchange="updProg(${p.id},'showCoptic',this.checked)" style="width:auto;direction:ltr"/>
+            <label for="cb-cop-${p.id}" style="color:var(--tx);font-size:12px;cursor:pointer">التاريخ القبطي</label>
+          </div>
+          <div class="fg" style="flex-direction:row;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd2)">
+            <input type="checkbox" id="cb-greg-${p.id}" ${p.showGreg?'checked':''} onchange="updProg(${p.id},'showGreg',this.checked)" style="width:auto;direction:ltr"/>
+            <label for="cb-greg-${p.id}" style="color:var(--tx);font-size:12px;cursor:pointer">التاريخ الميلادي</label>
+          </div>
+          <div class="fg" style="flex-direction:row;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd2)">
+            <input type="checkbox" id="cb-feast-${p.id}" ${p.showFeastName!==false?'checked':''} onchange="updProg(${p.id},'showFeastName',this.checked)" style="width:auto;direction:ltr"/>
+            <label for="cb-feast-${p.id}" style="color:var(--tx);font-size:12px;cursor:pointer">أسماء الأعياد</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- الألوان -->
+    <div class="card">
+      <div class="card-hd"><span class="ico">🎨</span><h2>اللون</h2></div>
+      <div class="card-bd">
+        <div class="color-row" id="color-row-${p.id}"></div>
+      </div>
+    </div>
+
+    <!-- الجدول الزمني -->
+    <div class="card">
+      <div class="card-hd"><span class="ico">📅</span><h2>متى يشتغل الشريط؟</h2></div>
+      <div class="card-bd" style="display:flex;flex-direction:column;gap:12px">
+        <div class="fg">
+          <label>نوع الجدول</label>
+          <select onchange="updProg(${p.id},'dateMode',this.value);renderProgDetail(programs.find(x=>x.id===${p.id}))">
+            <option value="range"  ${p.dateMode==='range'?'selected':''}>فترة زمنية (من تاريخ لتاريخ)</option>
+            <option value="always" ${p.dateMode==='always'?'selected':''}>دايماً نشط</option>
+          </select>
+        </div>
+        ${p.dateMode==='range'?`
+        <div class="g2">
+          <div class="fg"><label>من تاريخ</label><input type="date" class="ltr" value="${p.dateFrom}" onchange="updProg(${p.id},'dateFrom',this.value)"/></div>
+          <div class="fg"><label>لحد تاريخ</label><input type="date" class="ltr" value="${p.dateTo}" onchange="updProg(${p.id},'dateTo',this.value)"/></div>
+        </div>`:''}
+        <div class="fg">
+          <label>أيام التشغيل</label>
+          <div class="days-row">
+            ${DAYS_SHORT.map((d,i)=>`
+              <input type="checkbox" class="day-cb" id="d-${p.id}-${i}" ${p.activeDays.includes(i)?'checked':''} onchange="toggleDay(${p.id},${i},this.checked)"/>
+              <label class="day-lb" for="d-${p.id}-${i}">${d}</label>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- الصورة الافتراضية -->
+    <div class="card">
+      <div class="card-hd"><span class="ico">🖼️</span><h2>الصورة</h2></div>
+      <div class="card-bd">
+        <div class="g2">
+          <div class="fg"><label>الصورة الافتراضية</label>
+            <input type="text" class="ltr" value="${p.defImg||'aa.jpg'}" placeholder="aa.jpg" oninput="updProg(${p.id},'defImg',this.value)"/>
+            <span class="hint">تظهر لو مافيش segment نشط</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- الـ Segments -->
+    <div class="card">
+      <div class="card-hd"><span class="ico">🗂️</span><h2>الفترات والصور</h2><span class="sub">كل فترة ليها اسم وصورة وتاريخ</span></div>
+      <div style="padding:0">
+        <table class="tbl" id="segs-tbl-${p.id}">
+          <tr><th>الاسم / المناسبة</th><th>الصورة</th><th>من تاريخ</th><th>لحد تاريخ</th><th></th></tr>
+        </table>
+      </div>
+      <div style="padding:10px 14px;border-top:1px solid var(--bd2)">
+        <button class="btn out sm" onclick="addSeg(${p.id})">+ إضافة فترة</button>
+      </div>
+    </div>
+
+  </div>`;
+
+  // بناء الألوان
+  buildColorRow(p);
+  // بناء الـ segments
+  buildSegsTable(p);
+}
+
+function buildColorRow(p){
+  const row=document.getElementById(`color-row-${p.id}`);
+  if(!row) return;
+  row.innerHTML='';
+  // مربع اللون المخصص
+  const pre=document.createElement('input');
+  pre.type='color';pre.className='cpre';pre.value=p.color;
+  pre.title='لون مخصص';
+  pre.oninput=()=>updProg(p.id,'color',pre.value);
+  row.appendChild(pre);
+  // الألوان الجاهزة
+  PRESETS.forEach(ps=>{
+    const ch=document.createElement('div');
+    ch.className='cchip'+(p.color===ps.c?' sel':'');
+    ch.style.background=ps.c;ch.title=ps.label;
+    ch.onclick=()=>{
+      updProg(p.id,'color',ps.c);
+      pre.value=ps.c;
+      row.querySelectorAll('.cchip').forEach(c=>c.classList.remove('sel'));
+      ch.classList.add('sel');
+    };
+    row.appendChild(ch);
+  });
+}
+
+function buildSegsTable(p){
+  const tbl=document.getElementById(`segs-tbl-${p.id}`);
+  if(!tbl) return;
+  // إزالة الصفوف القديمة وابقاء الهيدر
+  while(tbl.rows.length>1) tbl.deleteRow(1);
+  (p.segments||[]).forEach((s,si)=>{
+    const today=new Date().toISOString().slice(0,10);
+    const isNow=(s.fromDate&&s.toDate&&today>=s.fromDate&&today<=s.toDate);
+    const tr=document.createElement('tr');
+    if(isNow) tr.style.background='rgba(202,167,74,.07)';
+    tr.innerHTML=`
+      <td><input type="text" style="width:160px" value="${s.name||''}" placeholder="اسم الفترة" oninput="updSeg(${p.id},${si},'name',this.value)"/>${isNow?` <span style="font-size:9px;font-weight:700;color:var(--gr)">● الآن</span>`:''}</td>
+      <td><input type="text" class="ltr" style="width:140px" value="${s.img||''}" placeholder="icon.jpg" oninput="updSeg(${p.id},${si},'img',this.value)"/></td>
+      <td><input type="date" class="ltr" value="${s.fromDate||''}" onchange="updSeg(${p.id},${si},'fromDate',this.value)" style="background:var(--bg3);border:1px solid var(--bd);border-radius:6px;padding:5px 7px;font-size:11px;color:var(--tx);outline:none"/></td>
+      <td><input type="date" class="ltr" value="${s.toDate||''}" onchange="updSeg(${p.id},${si},'toDate',this.value)" style="background:var(--bg3);border:1px solid var(--bd);border-radius:6px;padding:5px 7px;font-size:11px;color:var(--tx);outline:none"/></td>
+      <td><button class="btn red xs" onclick="delSeg(${p.id},${si})">✕</button></td>`;
+    tbl.appendChild(tr);
+  });
+}
+
+// ═══════════════════════════════════════
+// UPDATE HELPERS
+// ═══════════════════════════════════════
+function updProg(id,field,val){
+  const p=programs.find(x=>x.id===id);
+  if(!p) return;
+  p[field]=val;
+  if(field==='name') document.getElementById('pd-name-hd')&&(document.getElementById('pd-name-hd').textContent=val);
+  buildProgList();
+  refreshPrev(id);
+}
+
+function toggleDay(id,day,checked){
+  const p=programs.find(x=>x.id===id);if(!p)return;
+  if(checked){if(!p.activeDays.includes(day))p.activeDays.push(day)}
+  else p.activeDays=p.activeDays.filter(d=>d!==day);
+  buildProgList();
+}
+
+function addSeg(pid){
+  const p=programs.find(x=>x.id===pid);if(!p)return;
+  if(!p.segments)p.segments=[];
+  p.segments.push({name:'',img:'',fromDate:'',toDate:''});
+  buildSegsTable(p);
+}
+function delSeg(pid,si){
+  const p=programs.find(x=>x.id===pid);if(!p)return;
+  p.segments.splice(si,1);
+  buildSegsTable(p);
+  refreshPrev(pid);
+}
+function updSeg(pid,si,field,val){
+  const p=programs.find(x=>x.id===pid);if(!p)return;
+  p.segments[si][field]=val;
+  refreshPrev(pid);
+}
+
+function buildTickerHTML(p){
+  const bc=p.color||'#caa74a';
+  const church=(()=>{
+    const cm=p.churchMode||'full';
+    if(cm==='none')return'';
+    if(cm==='short')return gv('g-church-short')||gv('g-church')||G.church;
+    return gv('g-church')||G.church;
+  })();
+  const sep=(p.sep||gv('g-sep')||'✠').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const speed=p.speed||+gv('g-speed')||85;
+  const defImg=(p.defImg||gv('g-defimg')||'aa.jpg').replace(/'/g,"\\'");
+  const badgeText=(p.badgeText||'').replace(/'/g,"\\'");
+  const prefix=(p.prefix||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const customTxt=(p.customText||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/`/g,'\\`');
+  const churchE=church.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const segsJSON=JSON.stringify(p.segments||[]);
+  const feastsJSON=JSON.stringify(feasts);
+  // تحويل كل boolean صريح عشان نمنع undefined
+  const showAmPm   = p.showAmPm    === true  ? 'true'  : 'false';
+  const showCoptic = p.showCoptic  !== false  ? 'true'  : 'false';
+  const showGreg   = p.showGreg    !== false  ? 'true'  : 'false';
+  const showFeast  = p.showFeastName !== false ? 'true'  : 'false';
+
+  const css=`
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;overflow:hidden;font-family:"Tajawal",sans-serif}
+.bar{display:flex;flex-direction:row;background:linear-gradient(135deg,#0f2742,#081a2e);height:75px;align-items:center;border:3px solid ${bc};border-radius:12px;overflow:hidden;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);transition:border-color 1.2s}
+.bar::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,${bc},transparent);opacity:.6}
+.cw{display:flex;flex-direction:row;align-items:center;justify-content:center;background:#061423;min-width:155px;height:calc(100% - 8px);margin:4px 0 4px 4px;border-radius:8px;padding:0 14px;gap:6px;z-index:100;border:1px solid rgba(202,167,74,.15);flex-shrink:0}
+.ct{font-size:24px;font-weight:800;color:${bc};letter-spacing:1px;line-height:1;direction:ltr}
+.ca{font-size:15px;font-weight:700;color:rgba(245,241,230,.75);line-height:1}
+.dv{width:2px;height:44px;background:linear-gradient(180deg,transparent,${bc},transparent);opacity:.4;flex-shrink:0;margin:0 2px}
+.tx{flex:1;overflow:hidden;position:relative;height:100%;display:flex;align-items:center}
+.tx::before,.tx::after{content:'';position:absolute;top:0;bottom:0;width:40px;z-index:10;pointer-events:none}
+.tx::before{left:0;background:linear-gradient(90deg,#0f2742,transparent)}
+.tx::after{right:0;background:linear-gradient(270deg,#0f2742,transparent)}
+.tr{display:flex;white-space:nowrap;position:absolute;will-change:transform;animation:mv var(--dur,30s) linear infinite;align-items:center}
+.sg{display:inline-flex;align-items:center}
+.tt{font-size:26px;color:#f5f1e6;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sp{display:inline-block;margin:0 22px;color:${bc};font-size:22px;opacity:.8}
+.ic{height:46px;margin:0 24px;border-radius:50%;border:2px solid ${bc};object-fit:cover}
+.bd{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${bc};color:#000;opacity:.85;z-index:200;pointer-events:none}
+@keyframes mv{0%{transform:translateX(-50%)}100%{transform:translateX(0%)}}`;
+
+  const js=`
+const AR=s=>s.toString().replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const CM=["توت","بابه","هاتور","كيهك","طوبه","أمشير","برمهات","برموده","بشنس","بؤونه","أبيب","مسرى","النسيء"];
+const DAYS_AR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function isLeap(y){return(y%4===0&&y%100!==0)||y%400===0}
+function norm(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function diffDays(a,b){return Math.floor((norm(a)-norm(b))/864e5)}
+function g2c(date){
+  let y=date.getFullYear(),nd=isLeap(y+1)?12:11,ny=new Date(y,8,nd);
+  if(date<ny){y--;nd=isLeap(y+1)?12:11;ny=new Date(y,8,nd)}
+  const days=diffDays(date,ny);
+  let m,v;
+  if(days<360){m=Math.floor(days/30);v=(days%30)+1}
+  else{m=12;v=days-360+1}
+  return{day:v,month:CM[m],year:y-283}
+}
+function fC(d){const c=g2c(d);return AR(c.day)+' '+c.month+' '+AR(c.year)+' ش'}
+function fG(d){return AR(d.getDate())+' '+MONTHS[d.getMonth()]+' '+AR(d.getFullYear())+' م'}
+const FEASTS=${feastsJSON};
+const SEGS=${segsJSON};
+const DEFIMG='${defImg}';
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function isFeast(t){const today=t.toISOString().slice(0,10),y=t.getFullYear();for(const f of FEASTS){const fd=new Date(y,f.m,f.d).toISOString().slice(0,10);if(today===fd)return f.name}return null}
+function getActiveSeg(){const td=todayStr();for(const s of SEGS){if(s.fromDate&&s.toDate&&td>=s.fromDate&&td<=s.toDate)return s}return null}
+function buildText(){
+  const today=new Date();
+  const feast=isFeast(today);
+  const seg=getActiveSeg();
+  const customTxt='${customTxt}';
+  if(customTxt){
+    let t=customTxt;
+    if(feast&&${showFeast}) t+=' — '+feast;
+    const parts=[t];
+    if('${churchE}')parts.push('${churchE}');
+    if(${showCoptic})parts.push(fC(today));
+    if(${showGreg})parts.push(fG(today));
+    return parts.join(' — ');
+  }
+  let main='${prefix}';
+  if(main) main+=' ';
+  main+=DAYS_AR[today.getDay()];
+  if(${showAmPm}) main+=' '+(today.getHours()<12?'باكر':'عشية');
+  if(feast&&${showFeast}) main+=' — '+feast;
+  else if(seg&&seg.name) main+=' من '+seg.name;
+  const parts=[main];
+  if('${churchE}')parts.push('${churchE}');
+  if(${showCoptic})parts.push(fC(today));
+  if(${showGreg})parts.push(fG(today));
+  return parts.join(' — ');
+}
+function getImg(){const s=getActiveSeg();return(s&&s.img)?s.img:DEFIMG}
+function build(txt,img){
+  const tr=document.getElementById('tr');tr.innerHTML='';
+  for(let i=0;i<6;i++){
+    const sg=document.createElement('span');sg.className='sg';
+    const t=document.createElement('span');t.className='tt';t.textContent=txt;
+    const sp=document.createElement('span');sp.className='sp';sp.textContent='${sep}';
+    sg.appendChild(t);sg.appendChild(sp);
+    if(img){const ic=document.createElement('img');ic.src=img;ic.className='ic';ic.alt='';sg.appendChild(ic);}
+    sg.appendChild(document.createTextNode(' '));
+    tr.appendChild(sg);
+  }
+  setTimeout(()=>{const w=tr.scrollWidth;tr.style.setProperty('--dur',((w/2)/${speed})+'s')},50);
+}
+function clock(){const d=new Date();let h=d.getHours();const m=d.getMinutes();const ap=h>=12?'م':'ص';h=h%12||12;document.getElementById('ct').textContent=AR(h.toString().padStart(2,'0')+':'+m.toString().padStart(2,'0'));document.getElementById('ca').textContent=ap}
+document.getElementById('bd').textContent='${badgeText}';
+let lk='';
+function refresh(){const k=new Date().toISOString().slice(0,16);if(k!==lk){lk=k;build(buildText(),getImg())}}
+clock();setInterval(clock,1000);
+window.addEventListener('load',()=>{refresh();setInterval(refresh,30000)});`;
+
+  return `<!doctype html><html><head><meta charset="UTF-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>${css}</style></head><body>
+<div class="bar"><div class="cw"><div class="ca" id="ca">ص</div><div class="ct" id="ct">٠٠:٠٠</div></div><div class="dv"></div><div class="tx"><div class="tr" id="tr"></div></div><div class="bd" id="bd"></div></div>
+<script>${js}<\/script></body></html>`;
+}
+
+// ═══════════════════════════════════════
+// PREVIEWS
+// ═══════════════════════════════════════
+function setFrame(id,html){
+  let f=document.getElementById(id);
+  if(!f){
+    f=document.createElement('iframe');
+    f.id=id;f.scrolling='no';
+    const wrap=document.getElementById('pv-wrap-'+id.replace('fr-',''));
+    if(wrap)wrap.appendChild(f);
+  }
+  const b=new Blob([html],{type:'text/html'}),old=f.src;
+  f.src=URL.createObjectURL(b);
+  if(old&&old.startsWith('blob:'))URL.revokeObjectURL(old);
+}
+
+function buildPreviews(){
+  const pv=document.getElementById('previews');
+  const expList=document.getElementById('exp-btns-list');
+  if(!pv) return;
+  pv.innerHTML='';
+  if(expList) expList.innerHTML='';
+  if(!programs.length){
+    pv.innerHTML='<div style="color:var(--txd);font-size:11px;padding:10px">لا يوجد برامج بعد</div>';
+    return;
+  }
+  programs.forEach(p=>{
+    const active=isProgActive(p);
+    // صف المعاينة
+    const item=document.createElement('div');
+    item.className='pv-item';
+    item.innerHTML=`
+      <div class="pv-label" style="color:${active?'var(--gr)':'var(--txd)'}">
+        <div style="width:8px;height:8px;border-radius:50%;background:${p.color};flex-shrink:0"></div>
+        ${p.name}${active?' ●':''}
+      </div>
+      <div class="pv-wrap" id="pv-wrap-${p.id}"></div>
+      <div class="pv-dl">
+        <button class="btn out xs" title="تحميل ${p.name}" onclick="exportOne(${p.id})">⬇️</button>
+      </div>`;
+    pv.appendChild(item);
+    const iframe=document.createElement('iframe');
+    iframe.id=`fr-${p.id}`;iframe.scrolling='no';
+    document.getElementById(`pv-wrap-${p.id}`).appendChild(iframe);
+    setTimeout(()=>setFrame(`fr-${p.id}`,buildTickerHTML(p)),80*programs.indexOf(p)+80);
+    // زر تصدير في الهيدر
+    if(expList){
+      const btn=document.createElement('button');
+      btn.className='btn out sm';
+      btn.textContent=`⬇️ ${p.name}`;
+      btn.onclick=()=>exportOne(p.id);
+      expList.appendChild(btn);
+    }
+  });
+}
+
+function refreshPrev(pid){
+  const p=programs.find(x=>x.id===pid);
+  if(!p) return;
+  setFrame(`fr-${pid}`,buildTickerHTML(p));
+}
+
+function refreshAll(){
+  const cg=document.getElementById('g-church');
+  if(cg) G.church=cg.value;
+  const cs=document.getElementById('g-church-short');
+  if(cs) G.churchShort=cs.value;
+  programs.forEach(p=>setFrame(`fr-${p.id}`,buildTickerHTML(p)));
+}
+
+// ═══════════════════════════════════════
+// FEASTS TABLE
+// ═══════════════════════════════════════
+function buildFeastsTbl(){
+  const t=document.getElementById('tbl-feasts');if(!t)return;
+  t.innerHTML='<tr><th>#</th><th>اسم العيد</th><th>اليوم</th><th>الشهر</th><th>صورة</th><th></th></tr>';
+  feasts.forEach((f,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="font-size:11px;color:var(--txd)">${i+1}</td>
+      <td><input type="text" style="width:210px" value="${f.name}" oninput="feasts[${i}].name=this.value"/></td>
+      <td><input type="number" value="${f.d}" min="1" max="31" oninput="feasts[${i}].d=+this.value"/></td>
+      <td><select onchange="feasts[${i}].m=+this.value">${MONTHS.map((m,mi)=>`<option value="${mi}"${mi===f.m?' selected':''}>${m}</option>`).join('')}</select></td>
+      <td><input type="text" class="ltr" style="width:120px" value="${f.img||''}" placeholder="feast.jpg" oninput="feasts[${i}].img=this.value"/></td>
+      <td><button class="btn red xs" onclick="delFeast(${i})">✕</button></td>`;
+    t.appendChild(tr);
+  });
+}
+function addFeast(){feasts.push({m:0,d:1,name:'عيد جديد',img:''});buildFeastsTbl()}
+function delFeast(i){feasts.splice(i,1);buildFeastsTbl()}
+
+// ═══════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════
+function exportOne(pid){
+  const p=programs.find(x=>x.id===pid);
+  if(!p) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buildTickerHTML(p)],{type:'text/html'}));
+  a.download=p.name.replace(/\s+/g,'_')+'.html';
+  a.click();
+  toast('✔ تم تحميل '+p.name);
+}
+
+function exportAll(){
+  if(!programs.length){toast('⚠ مافيش برامج');return}
+  programs.forEach((p,i)=>{
+    setTimeout(()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([buildTickerHTML(p)],{type:'text/html'}));
+      a.download=p.name.replace(/\s+/g,'_')+'.html';
+      a.click();
+    }, i*400);
+  });
+  toast(`✔ جاري تحميل ${programs.length} شريط...`);
+}
+
+function exportActive(){
+  exportOne(curProg||programs[0]?.id);
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let _tt;
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>e.classList.remove('on'),2600)}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+window.addEventListener('load',()=>{
+  buildProgList();
+  buildPreviews();
+  openProg(programs[0].id);
+});
+</script>
+</body>
+</html>
