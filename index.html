@@ -142,6 +142,26 @@ header{flex-shrink:0;z-index:30;background:linear-gradient(180deg,#0a1e34,var(--
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 .status-off{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--txd)}
 .status-off::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--txd)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  header{padding:10px 14px}
+  .h-t h1{font-size:14px}
+  .h-t p{display:none}
+  #hclk{font-size:11px}
+  .tabs{padding:0 8px}
+  .tab{padding:8px 10px;font-size:11px}
+  main,.page{padding:12px 14px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  #pg-programs > div{flex-direction:column}
+  #pg-programs > div > div:first-child{width:100%!important}
+  .preview-bar-hd{flex-direction:column;align-items:flex-start;gap:8px;padding:8px 12px}
+  .preview-bar-hd .exp-all{flex-wrap:wrap}
+  .previews-row{padding:8px 12px}
+  .pv-label{width:90px;font-size:10px}
+  .card-bd{padding:12px}
+  .tbl th,.tbl td{padding:6px 8px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -289,7 +309,7 @@ let programs=[
     dateMode:'range', dateFrom:'2026-01-01', dateTo:'2026-12-31',
     activeDays:[0,1,2,3,4,5,6],
     speed:85, sep:'✠', defImg:'aa.jpg',
-    customText:'',
+    customText:'', fixedCoptic:'', fixedGreg:'',
     segments:[
       {name:'أحد الكنوز',    img:'الكنوز.jpg',     fromDate:'2026-02-23', toDate:'2026-03-01'},
       {name:'أحد التجربة',   img:'التجربة.jpg',    fromDate:'2026-03-02', toDate:'2026-03-08'},
@@ -298,7 +318,8 @@ let programs=[
       {name:'أحد المخلع',    img:'المخلع.jpg',     fromDate:'2026-03-23', toDate:'2026-03-29'},
       {name:'أحد التناصير',  img:'التناصير.jpg',   fromDate:'2026-03-30', toDate:'2026-04-05'},
       {name:'أحد الشعانين',  img:'الشعانين.jpg',   fromDate:'2026-04-06', toDate:'2026-04-12'},
-    ]
+    ],
+    design:{height:75,fontSize:26,borderW:3,radius:12,bg:'linear-gradient(135deg,#0f2742,#081a2e)',textColor:'#f5f1e6',showClock:true,showBadge:true,showGlow:true}
   },
   {
     id:2, name:'رفع بخور', color:'#caa74a', badgeText:'رفع بخور',
@@ -306,7 +327,7 @@ let programs=[
     dateMode:'range', dateFrom:'2026-01-01', dateTo:'2026-12-31',
     activeDays:[0,1,2,3,4,5,6],
     speed:85, sep:'✠', defImg:'aa.jpg',
-    customText:'',
+    customText:'', fixedCoptic:'', fixedGreg:'',
     segments:[
       {name:'أحد الكنوز',    img:'الكنوز.jpg',     fromDate:'2026-02-23', toDate:'2026-03-01'},
       {name:'أحد التجربة',   img:'التجربة.jpg',    fromDate:'2026-03-02', toDate:'2026-03-08'},
@@ -315,7 +336,8 @@ let programs=[
       {name:'أحد المخلع',    img:'المخلع.jpg',     fromDate:'2026-03-23', toDate:'2026-03-29'},
       {name:'أحد التناصير',  img:'التناصير.jpg',   fromDate:'2026-03-30', toDate:'2026-04-05'},
       {name:'أحد الشعانين',  img:'الشعانين.jpg',   fromDate:'2026-04-06', toDate:'2026-04-12'},
-    ]
+    ],
+    design:{height:75,fontSize:26,borderW:3,radius:12,bg:'linear-gradient(135deg,#0f2742,#081a2e)',textColor:'#f5f1e6',showClock:true,showBadge:true,showGlow:true}
   }
 ];
 let curProg=null; // id البرنامج المفتوح حالياً
@@ -412,10 +434,92 @@ function addProg(){
     dateMode:'range',dateFrom:'2026-01-01',dateTo:'2026-12-31',
     activeDays:[0,1,2,3,4,5,6],
     speed:85,sep:'✠',defImg:'aa.jpg',
-    customText:'',segments:[]
+    customText:'',fixedCoptic:'',fixedGreg:'',
+    segments:[],
+    design:{height:75,fontSize:26,borderW:3,radius:12,bg:'linear-gradient(135deg,#0f2742,#081a2e)',textColor:'#f5f1e6',showClock:true,showBadge:true,showGlow:true}
   });
   openProg(id);
   buildProgList();
+}
+
+// القوالب الجاهزة — كل واحدة شكل مختلف تماماً
+const TEMPLATES=[
+  {
+    name:'كلاسيك ذهبي', color:'#caa74a',
+    design:{height:75,fontSize:26,borderW:3,radius:12,bgColor1:'#0f2742',bgColor2:'#081a2e',bgDir:'135deg',textColor:'#f5f1e6',clockPos:'right',showBadge:true,showGlow:true,showTopLine:true}
+  },
+  {
+    name:'أحمر أعياد', color:'#c0392b',
+    design:{height:75,fontSize:26,borderW:3,radius:12,bgColor1:'#2a0808',bgColor2:'#140404',bgDir:'135deg',textColor:'#fde8e8',clockPos:'right',showBadge:true,showGlow:true,showTopLine:true}
+  },
+  {
+    name:'بنفسجي صوم', color:'#8e44ad',
+    design:{height:75,fontSize:26,borderW:3,radius:8,bgColor1:'#1a0528',bgColor2:'#0d0215',bgDir:'135deg',textColor:'#e8d5f5',clockPos:'right',showBadge:true,showGlow:true,showTopLine:true}
+  },
+  {
+    name:'أزرق سماوي', color:'#3498db',
+    design:{height:75,fontSize:26,borderW:2,radius:12,bgColor1:'#061a30',bgColor2:'#030e1a',bgDir:'135deg',textColor:'#ddf0f8',clockPos:'right',showBadge:true,showGlow:true,showTopLine:true}
+  },
+  {
+    name:'أخضر زيتوني', color:'#27ae60',
+    design:{height:80,fontSize:27,borderW:3,radius:0,bgColor1:'#051a0e',bgColor2:'#020d07',bgDir:'90deg',textColor:'#d5f5e3',clockPos:'right',showBadge:true,showGlow:false,showTopLine:false}
+  },
+  {
+    name:'داكن بلا زوايا', color:'#e8c96a',
+    design:{height:70,fontSize:25,borderW:4,radius:0,bgColor1:'#000000',bgColor2:'#111111',bgDir:'90deg',textColor:'#ffffff',clockPos:'left',showBadge:false,showGlow:false,showTopLine:true}
+  },
+  {
+    name:'نص فقط بلا ساعة', color:'#caa74a',
+    design:{height:65,fontSize:28,borderW:2,radius:8,bgColor1:'#0f2742',bgColor2:'#0f2742',bgDir:'90deg',textColor:'#f5f1e6',clockPos:'none',showBadge:false,showGlow:false,showTopLine:false}
+  },
+  {
+    name:'ليلي فاخر', color:'#e8c96a',
+    design:{height:85,fontSize:28,borderW:2,radius:20,bgColor1:'#08082a',bgColor2:'#050514',bgDir:'135deg',textColor:'#fff8e0',clockPos:'right',showBadge:true,showGlow:true,showTopLine:true}
+  },
+];
+
+function buildTemplateRow(p){
+  const row=document.getElementById(`tmpl-row-${p.id}`);
+  if(!row) return;
+  row.innerHTML='';
+  TEMPLATES.forEach(t=>{
+    const btn=document.createElement('button');
+    btn.className='btn out sm';
+    btn.style.cssText=`border-color:${t.color};gap:5px`;
+    btn.innerHTML=`<span style="width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,${t.design.bgColor1},${t.design.bgColor2});border:1px solid ${t.color};flex-shrink:0;display:inline-block"></span>${t.name}`;
+    btn.onclick=()=>{
+      p.color=t.color;
+      p.design={...t.design};
+      renderProgDetail(p);
+      refreshPrev(p.id);
+      buildProgList();
+    };
+    row.appendChild(btn);
+  });
+}
+
+function updBg(pid){
+  const p=programs.find(x=>x.id===pid);if(!p)return;
+  if(!p.design)p.design={};
+  const c1=document.getElementById(`bg1-${pid}`)?.value||'#0f2742';
+  const c2=document.getElementById(`bg2-${pid}`)?.value||'#081a2e';
+  const dir=document.getElementById(`bgdir-${pid}`)?.value||'135deg';
+  p.design.bgColor1=c1;
+  p.design.bgColor2=c2;
+  p.design.bgDir=dir;
+  p.design.bg=`linear-gradient(${dir},${c1},${c2})`;
+  // تحديث معاينة الخلفية
+  const prev=document.getElementById(`bg-preview-${pid}`);
+  if(prev) prev.style.background=p.design.bg;
+  refreshPrev(pid);
+}
+
+function updDesign(pid,field,val){
+  const p=programs.find(x=>x.id===pid);if(!p)return;
+  if(!p.design) p.design={};
+  p.design[field]=val;
+  // لو غيّر clockPos نعمل re-render للـ detail عشان الـ select يتحدث
+  refreshPrev(pid);
 }
 
 function deleteProg(id){
@@ -507,6 +611,26 @@ function renderProgDetail(p){
             <label for="cb-feast-${p.id}" style="color:var(--tx);font-size:12px;cursor:pointer">أسماء الأعياد</label>
           </div>
         </div>
+
+        <!-- تاريخ يدوي ثابت -->
+        <div style="background:var(--bg3);border:1px solid var(--bd2);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:11px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:7px">
+            📌 تاريخ ثابت يدوي
+            <span style="font-weight:400;color:var(--txd)">— اتركه فارغ لو عايز التاريخ التلقائي</span>
+          </div>
+          <div class="g2">
+            <div class="fg">
+              <label>التاريخ القبطي (ثابت)</label>
+              <input type="text" value="${p.fixedCoptic||''}" placeholder="مثال: ٩ برمهات ١٧٤٢ ش" oninput="updProg(${p.id},'fixedCoptic',this.value)"/>
+              <span class="hint">يستبدل التاريخ القبطي التلقائي</span>
+            </div>
+            <div class="fg">
+              <label>التاريخ الميلادي (ثابت)</label>
+              <input type="text" value="${p.fixedGreg||''}" placeholder="مثال: ١٨ مارس ٢٠٢٦ م" oninput="updProg(${p.id},'fixedGreg',this.value)"/>
+              <span class="hint">يستبدل التاريخ الميلادي التلقائي</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -515,6 +639,96 @@ function renderProgDetail(p){
       <div class="card-hd"><span class="ico">🎨</span><h2>اللون</h2></div>
       <div class="card-bd">
         <div class="color-row" id="color-row-${p.id}"></div>
+      </div>
+    </div>
+
+    <!-- تصميم الشريط -->
+    <div class="card">
+      <div class="card-hd"><span class="ico">🎭</span><h2>تصميم الشريط</h2><span class="sub">اختر قالب أو خصص بحرية</span></div>
+      <div class="card-bd" style="display:flex;flex-direction:column;gap:14px">
+
+        <!-- القوالب الجاهزة -->
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:8px">📐 قوالب جاهزة — اختر قالب كنقطة بداية ثم عدّل</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="tmpl-row-${p.id}"></div>
+        </div>
+
+        <div class="sep"></div>
+
+        <!-- الخلفية بـ color pickers -->
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:8px">🎨 الخلفية</div>
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+            <div class="fg" style="flex:none">
+              <label>لون يمين</label>
+              <input type="color" id="bg1-${p.id}" value="${(p.design?.bgColor1||'#0f2742')}" oninput="updBg(${p.id})" style="height:38px;width:55px;cursor:pointer"/>
+            </div>
+            <div class="fg" style="flex:none">
+              <label>لون يسار</label>
+              <input type="color" id="bg2-${p.id}" value="${(p.design?.bgColor2||'#081a2e')}" oninput="updBg(${p.id})" style="height:38px;width:55px;cursor:pointer"/>
+            </div>
+            <div class="fg" style="flex:none">
+              <label>اتجاه Gradient</label>
+              <select id="bgdir-${p.id}" onchange="updBg(${p.id})">
+                <option value="135deg" ${(p.design?.bgDir||'135deg')==='135deg'?'selected':''}>↗ قطري</option>
+                <option value="90deg"  ${p.design?.bgDir==='90deg'?'selected':''}>← أفقي</option>
+                <option value="180deg" ${p.design?.bgDir==='180deg'?'selected':''}>↓ عمودي</option>
+                <option value="0deg"   ${p.design?.bgDir==='0deg'?'selected':''}>↑ عمودي معكوس</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:120px;height:38px;border-radius:8px;border:1px solid var(--bd);overflow:hidden" id="bg-preview-${p.id}"></div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <!-- أبعاد وخط -->
+        <div class="g3">
+          <div class="fg">
+            <label>ارتفاع الشريط (px)</label>
+            <input type="number" class="ltr" value="${p.design?.height||75}" min="50" max="200" oninput="updDesign(${p.id},'height',+this.value)"/>
+          </div>
+          <div class="fg">
+            <label>حجم الخط (px)</label>
+            <input type="number" class="ltr" value="${p.design?.fontSize||26}" min="14" max="60" oninput="updDesign(${p.id},'fontSize',+this.value)"/>
+          </div>
+          <div class="fg">
+            <label>سُمك الحد (px)</label>
+            <input type="number" class="ltr" value="${p.design?.borderW||3}" min="0" max="10" oninput="updDesign(${p.id},'borderW',+this.value)"/>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="fg">
+            <label>استدارة الزوايا (px)</label>
+            <input type="number" class="ltr" value="${p.design?.radius||12}" min="0" max="50" oninput="updDesign(${p.id},'radius',+this.value)"/>
+          </div>
+          <div class="fg">
+            <label>لون نص الشريط</label>
+            <input type="color" value="${p.design?.textColor||'#f5f1e6'}" oninput="updDesign(${p.id},'textColor',this.value)" style="height:38px;cursor:pointer"/>
+          </div>
+          <div class="fg">
+            <label>موضع الساعة</label>
+            <select onchange="updDesign(${p.id},'clockPos',this.value)">
+              <option value="right" ${(p.design?.clockPos||'right')==='right'?'selected':''}>يمين (افتراضي)</option>
+              <option value="left"  ${p.design?.clockPos==='left'?'selected':''}>يسار</option>
+              <option value="none"  ${p.design?.clockPos==='none'?'selected':''}>مخفية</option>
+            </select>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="fg" style="flex-direction:row;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd2)">
+            <input type="checkbox" id="cb-bdg-${p.id}" ${p.design?.showBadge!==false?'checked':''} onchange="updDesign(${p.id},'showBadge',this.checked)" style="width:auto;direction:ltr"/>
+            <label for="cb-bdg-${p.id}" style="color:var(--tx);font-size:12px;cursor:pointer">إظهار الـ Badge</label>
+          </div>
+          <div class="fg" style="flex-direction:row;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd2)">
+            <input type="checkbox" id="cb-glow-${p.id}" ${p.design?.showGlow!==false?'checked':''} onchange="updDesign(${p.id},'showGlow',this.checked)" style="width:auto;direction:ltr"/>
+            <label for="cb-glow-${p.id}" style="color:var(--tx);font-size:12px;cursor:pointer">تأثير Glow</label>
+          </div>
+          <div class="fg" style="flex-direction:row;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd2)">
+            <input type="checkbox" id="cb-topline-${p.id}" ${p.design?.showTopLine!==false?'checked':''} onchange="updDesign(${p.id},'showTopLine',this.checked)" style="width:auto;direction:ltr"/>
+            <label for="cb-topline-${p.id}" style="color:var(--tx);font-size:12px;cursor:pointer">خط علوي</label>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -576,6 +790,14 @@ function renderProgDetail(p){
 
   // بناء الألوان
   buildColorRow(p);
+  // بناء القوالب
+  buildTemplateRow(p);
+  // معاينة الخلفية
+  const bgPrev=document.getElementById(`bg-preview-${p.id}`);
+  if(bgPrev){
+    const D=p.design||{};
+    bgPrev.style.background=D.bg||`linear-gradient(${D.bgDir||'135deg'},${D.bgColor1||'#0f2742'},${D.bgColor2||'#081a2e'})`;
+  }
   // بناء الـ segments
   buildSegsTable(p);
 }
@@ -664,6 +886,21 @@ function updSeg(pid,si,field,val){
 
 function buildTickerHTML(p){
   const bc=p.color||'#caa74a';
+  const D=p.design||{};
+  const height    = D.height    || 75;
+  const fontSize  = D.fontSize  || 26;
+  const borderW   = D.borderW   !== undefined ? D.borderW : 3;
+  const radius    = D.radius    !== undefined ? D.radius  : 12;
+  const bgColor1  = D.bgColor1  || '#0f2742';
+  const bgColor2  = D.bgColor2  || '#081a2e';
+  const bgDir     = D.bgDir     || '135deg';
+  const bg        = D.bg        || `linear-gradient(${bgDir},${bgColor1},${bgColor2})`;
+  const textColor = D.textColor || '#f5f1e6';
+  const clockPos  = D.clockPos  || 'right';   // 'right' | 'left' | 'none'
+  const showBadge = D.showBadge !== false;
+  const showGlow  = D.showGlow  !== false;
+  const showTopLine = D.showTopLine !== false;
+
   const church=(()=>{
     const cm=p.churchMode||'full';
     if(cm==='none')return'';
@@ -677,33 +914,52 @@ function buildTickerHTML(p){
   const prefix=(p.prefix||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   const customTxt=(p.customText||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/`/g,'\\`');
   const churchE=church.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const fixedCoptic=(p.fixedCoptic||'').replace(/'/g,"\\'");
+  const fixedGreg=(p.fixedGreg||'').replace(/'/g,"\\'");
   const segsJSON=JSON.stringify(p.segments||[]);
   const feastsJSON=JSON.stringify(feasts);
-  // تحويل كل boolean صريح عشان نمنع undefined
   const showAmPm   = p.showAmPm    === true  ? 'true'  : 'false';
   const showCoptic = p.showCoptic  !== false  ? 'true'  : 'false';
   const showGreg   = p.showGreg    !== false  ? 'true'  : 'false';
   const showFeast  = p.showFeastName !== false ? 'true'  : 'false';
 
+  const glowVal = showGlow
+    ? `0 4px 18px rgba(0,0,0,.5),0 0 22px ${bc}44,inset 0 1px 0 rgba(255,255,255,.06)`
+    : `0 4px 18px rgba(0,0,0,.5)`;
+  const topLineCSS = showTopLine
+    ? `.bar::before{content:'';position:absolute;top:0;left:0;right:0;height:${borderW}px;background:linear-gradient(90deg,transparent,${bc},transparent);opacity:.7;z-index:1}`
+    : '';
+  // الساعة — موقعها يتحكم في ترتيب العناصر
+  const clockHTML = clockPos==='none' ? '' : `
+    <div class="cw"><div class="ca" id="ca">ص</div><div class="ct" id="ct">٠٠:٠٠</div></div>
+    <div class="dv"></div>`;
+  const barOrder = clockPos==='left'
+    ? `<div class="tx"><div class="tr" id="tr"></div></div><div class="dv2"></div>${clockHTML.replace('class="cw"','class="cw cw-left"')}`
+    : `${clockHTML}<div class="tx"><div class="tr" id="tr"></div></div>`;
+  // لون خلفية الساعة مشتق من أغمق لون
+  const cwBg = bgColor1;
+
   const css=`
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:transparent;overflow:hidden;font-family:"Tajawal",sans-serif}
-.bar{display:flex;flex-direction:row;background:linear-gradient(135deg,#0f2742,#081a2e);height:75px;align-items:center;border:3px solid ${bc};border-radius:12px;overflow:hidden;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);transition:border-color 1.2s}
-.bar::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,${bc},transparent);opacity:.6}
-.cw{display:flex;flex-direction:row;align-items:center;justify-content:center;background:#061423;min-width:155px;height:calc(100% - 8px);margin:4px 0 4px 4px;border-radius:8px;padding:0 14px;gap:6px;z-index:100;border:1px solid rgba(202,167,74,.15);flex-shrink:0}
-.ct{font-size:24px;font-weight:800;color:${bc};letter-spacing:1px;line-height:1;direction:ltr}
-.ca{font-size:15px;font-weight:700;color:rgba(245,241,230,.75);line-height:1}
-.dv{width:2px;height:44px;background:linear-gradient(180deg,transparent,${bc},transparent);opacity:.4;flex-shrink:0;margin:0 2px}
-.tx{flex:1;overflow:hidden;position:relative;height:100%;display:flex;align-items:center}
-.tx::before,.tx::after{content:'';position:absolute;top:0;bottom:0;width:40px;z-index:10;pointer-events:none}
-.tx::before{left:0;background:linear-gradient(90deg,#0f2742,transparent)}
-.tx::after{right:0;background:linear-gradient(270deg,#0f2742,transparent)}
+html,body{width:100%;background:transparent;overflow:visible;font-family:"Tajawal",sans-serif}
+.bar{display:flex;flex-direction:row;background:${bg};min-height:${height}px;align-items:stretch;border:${borderW}px solid ${bc};border-radius:${radius}px;overflow:visible;position:relative;box-shadow:${glowVal}}
+${topLineCSS}
+.cw,.cw-left{display:flex;flex-direction:row;align-items:center;justify-content:center;background:${cwBg};min-width:150px;border-radius:${Math.max(radius-4,3)}px;padding:8px 14px;gap:6px;z-index:10;border:1px solid ${bc}33;flex-shrink:0;align-self:stretch}
+.cw{margin:4px 0 4px 4px}
+.cw-left{margin:4px 4px 4px 0}
+.ct{font-size:${Math.round(fontSize*.9)}px;font-weight:800;color:${bc};letter-spacing:1px;line-height:1.2;direction:ltr}
+.ca{font-size:${Math.round(fontSize*.56)}px;font-weight:700;color:rgba(245,241,230,.75);line-height:1}
+.dv,.dv2{width:2px;align-self:stretch;margin:8px 2px;background:linear-gradient(180deg,transparent,${bc},transparent);opacity:.4;flex-shrink:0}
+.tx{flex:1;overflow:hidden;position:relative;min-height:${height}px;display:flex;align-items:center}
+.tx::before,.tx::after{content:'';position:absolute;top:0;bottom:0;width:45px;z-index:10;pointer-events:none}
+.tx::before{left:0;background:linear-gradient(90deg,${bgColor1}ee,transparent)}
+.tx::after{right:0;background:linear-gradient(270deg,${bgColor2}ee,transparent)}
 .tr{display:flex;white-space:nowrap;position:absolute;will-change:transform;animation:mv var(--dur,30s) linear infinite;align-items:center}
 .sg{display:inline-flex;align-items:center}
-.tt{font-size:26px;color:#f5f1e6;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-.sp{display:inline-block;margin:0 22px;color:${bc};font-size:22px;opacity:.8}
-.ic{height:46px;margin:0 24px;border-radius:50%;border:2px solid ${bc};object-fit:cover}
-.bd{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${bc};color:#000;opacity:.85;z-index:200;pointer-events:none}
+.tt{font-size:${fontSize}px;color:${textColor};font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.5);line-height:1.3}
+.sp{display:inline-block;margin:0 20px;color:${bc};font-size:${Math.round(fontSize*.82)}px;opacity:.8}
+.ic{height:${Math.round(fontSize*1.6)}px;width:${Math.round(fontSize*1.6)}px;margin:0 16px;border-radius:50%;border:2px solid ${bc};object-fit:cover;flex-shrink:0}
+.bd{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${bc};color:#000;opacity:.85;z-index:200;pointer-events:none;display:${showBadge?'block':'none'}}
 @keyframes mv{0%{transform:translateX(-50%)}100%{transform:translateX(0%)}}`;
 
   const js=`
@@ -718,9 +974,7 @@ function g2c(date){
   let y=date.getFullYear(),nd=isLeap(y+1)?12:11,ny=new Date(y,8,nd);
   if(date<ny){y--;nd=isLeap(y+1)?12:11;ny=new Date(y,8,nd)}
   const days=diffDays(date,ny);
-  let m,v;
-  if(days<360){m=Math.floor(days/30);v=(days%30)+1}
-  else{m=12;v=days-360+1}
+  let m,v;if(days<360){m=Math.floor(days/30);v=(days%30)+1}else{m=12;v=days-360+1}
   return{day:v,month:CM[m],year:y-283}
 }
 function fC(d){const c=g2c(d);return AR(c.day)+' '+c.month+' '+AR(c.year)+' ش'}
@@ -728,33 +982,34 @@ function fG(d){return AR(d.getDate())+' '+MONTHS[d.getMonth()]+' '+AR(d.getFullY
 const FEASTS=${feastsJSON};
 const SEGS=${segsJSON};
 const DEFIMG='${defImg}';
+const FIXED_COPTIC='${fixedCoptic}';
+const FIXED_GREG='${fixedGreg}';
 function todayStr(){return new Date().toISOString().slice(0,10)}
-function isFeast(t){const today=t.toISOString().slice(0,10),y=t.getFullYear();for(const f of FEASTS){const fd=new Date(y,f.m,f.d).toISOString().slice(0,10);if(today===fd)return f.name}return null}
+function isFeast(t){const y=t.getFullYear(),td=todayStr();for(const f of FEASTS){if(new Date(y,f.m,f.d).toISOString().slice(0,10)===td)return f.name}return null}
 function getActiveSeg(){const td=todayStr();for(const s of SEGS){if(s.fromDate&&s.toDate&&td>=s.fromDate&&td<=s.toDate)return s}return null}
 function buildText(){
-  const today=new Date();
-  const feast=isFeast(today);
-  const seg=getActiveSeg();
+  const today=new Date(),feast=isFeast(today),seg=getActiveSeg();
+  const copticStr=FIXED_COPTIC||(${showCoptic}?fC(today):'');
+  const gregStr=FIXED_GREG||(${showGreg}?fG(today):'');
   const customTxt='${customTxt}';
   if(customTxt){
     let t=customTxt;
-    if(feast&&${showFeast}) t+=' — '+feast;
+    if(feast&&${showFeast})t+=' — '+feast;
     const parts=[t];
     if('${churchE}')parts.push('${churchE}');
-    if(${showCoptic})parts.push(fC(today));
-    if(${showGreg})parts.push(fG(today));
+    if(copticStr)parts.push(copticStr);
+    if(gregStr)parts.push(gregStr);
     return parts.join(' — ');
   }
-  let main='${prefix}';
-  if(main) main+=' ';
+  let main='${prefix}';if(main)main+=' ';
   main+=DAYS_AR[today.getDay()];
-  if(${showAmPm}) main+=' '+(today.getHours()<12?'باكر':'عشية');
-  if(feast&&${showFeast}) main+=' — '+feast;
-  else if(seg&&seg.name) main+=' من '+seg.name;
+  if(${showAmPm})main+=' '+(today.getHours()<12?'باكر':'عشية');
+  if(feast&&${showFeast})main+=' — '+feast;
+  else if(seg&&seg.name)main+=' من '+seg.name;
   const parts=[main];
   if('${churchE}')parts.push('${churchE}');
-  if(${showCoptic})parts.push(fC(today));
-  if(${showGreg})parts.push(fG(today));
+  if(copticStr)parts.push(copticStr);
+  if(gregStr)parts.push(gregStr);
   return parts.join(' — ');
 }
 function getImg(){const s=getActiveSeg();return(s&&s.img)?s.img:DEFIMG}
@@ -765,13 +1020,26 @@ function build(txt,img){
     const t=document.createElement('span');t.className='tt';t.textContent=txt;
     const sp=document.createElement('span');sp.className='sp';sp.textContent='${sep}';
     sg.appendChild(t);sg.appendChild(sp);
-    if(img){const ic=document.createElement('img');ic.src=img;ic.className='ic';ic.alt='';sg.appendChild(ic);}
-    sg.appendChild(document.createTextNode(' '));
-    tr.appendChild(sg);
+    if(img){
+      const ic=document.createElement('img');
+      ic.className='ic';ic.alt='';
+      ic.style.display='none';
+      ic.onload=()=>{ic.style.display=''};
+      ic.onerror=()=>{ic.remove()};
+      ic.src=img;
+      sg.appendChild(ic);
+    }
+    sg.appendChild(document.createTextNode(' '));tr.appendChild(sg);
   }
   setTimeout(()=>{const w=tr.scrollWidth;tr.style.setProperty('--dur',((w/2)/${speed})+'s')},50);
 }
-function clock(){const d=new Date();let h=d.getHours();const m=d.getMinutes();const ap=h>=12?'م':'ص';h=h%12||12;document.getElementById('ct').textContent=AR(h.toString().padStart(2,'0')+':'+m.toString().padStart(2,'0'));document.getElementById('ca').textContent=ap}
+function clock(){
+  const d=new Date();let h=d.getHours();const m=d.getMinutes();
+  const ap=h>=12?'م':'ص';h=h%12||12;
+  const ct=document.getElementById('ct');const ca=document.getElementById('ca');
+  if(ct)ct.textContent=AR(h.toString().padStart(2,'0')+':'+m.toString().padStart(2,'0'));
+  if(ca)ca.textContent=ap;
+}
 document.getElementById('bd').textContent='${badgeText}';
 let lk='';
 function refresh(){const k=new Date().toISOString().slice(0,16);if(k!==lk){lk=k;build(buildText(),getImg())}}
@@ -779,9 +1047,20 @@ clock();setInterval(clock,1000);
 window.addEventListener('load',()=>{refresh();setInterval(refresh,30000)});`;
 
   return `<!doctype html><html><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"/>
-<style>${css}</style></head><body>
-<div class="bar"><div class="cw"><div class="ca" id="ca">ص</div><div class="ct" id="ct">٠٠:٠٠</div></div><div class="dv"></div><div class="tx"><div class="tr" id="tr"></div></div><div class="bd" id="bd"></div></div>
+<style>${css}
+/* responsive */
+@media(max-width:600px){
+  .cw,.cw-left{min-width:110px;padding:6px 10px}
+  .ct{font-size:${Math.round(fontSize*.75)}px}
+  .ca{font-size:${Math.round(fontSize*.45)}px}
+  .tt{font-size:${Math.round(fontSize*.82)}px}
+  .ic{height:${Math.round(fontSize*1.2)}px;width:${Math.round(fontSize*1.2)}px;margin:0 10px}
+  .sp{margin:0 12px}
+}
+</style></head><body>
+<div class="bar">${barOrder}<div class="bd" id="bd"></div></div>
 <script>${js}<\/script></body></html>`;
 }
 
