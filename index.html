@@ -113,6 +113,8 @@ details>div{display:flex;flex-direction:column;gap:16px;padding-top:16px}
 .shape:hover{border-color:var(--mut)}.shape[aria-pressed=true]{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine);background:#fffdf7}
 .th{display:block;position:relative;overflow:hidden;direction:ltr;border-radius:4px;background:#46525f}
 .th iframe{position:absolute;top:0;left:0;width:1920px;border:0;transform-origin:0 0;pointer-events:none}
+.bans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bans .shape{padding:6px 6px 8px;gap:6px;text-align:center;font-size:14px}
+.bth{display:block;position:relative;overflow:hidden;direction:ltr;aspect-ratio:310/400;border-radius:4px;background:#46525f}.bth iframe{position:absolute;top:0;left:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
 .cols{display:flex;flex-wrap:wrap;gap:8px}
 .cols button{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:8px;background:none;font-weight:700;font-size:14px}
 .cols button[aria-pressed=true]{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine);background:#fffdf7}
@@ -302,7 +304,8 @@ function newProg(o){
     prefix:'',showAmPm:false,showCoptic:true,showGreg:true,
     showSeason:true,seasonColor:false,showLive:true,hideOff:false,
     showLogo:true,logoSize:16,logoRound:false,liveStyle:'ribbon',liveText:'مباشر',
-    banner:'side',banSize:100,banColor:'',banOnly:false,banAuto:true,banOn:5,banOff:5,logoAuto:false,logoOn:5,logoOff:5,bannerText:'',bannerImg:CHURCH_LOGO,cardImg:'',cards:DEF_CARDS,slides:DEF_SLIDES,cardAuto:false,decor:true,
+    banner:'side',banSize:100,banColor:'',banOnly:false,banAnim:'nat',banMore:[],banSwap:6,logoAnim:'nat',logoMore:[],logoSwap:6,
+    banAuto:true,banOn:5,banOff:5,logoAuto:false,logoOn:5,logoOff:5,bannerText:'',bannerImg:CHURCH_LOGO,cardImg:'',cards:DEF_CARDS,slides:DEF_SLIDES,cardAuto:false,decor:true,
     dateMode:'always',dateFrom:'',dateTo:'',activeDays:[0,1,2,3,4,5,6],
     speed:85,sep:'✠',defImg:'aa.jpg',
     customText:'',news:DEF_NEWS,fixedCoptic:'',fixedGreg:'',segments:[],
@@ -484,7 +487,47 @@ function tickerRuntime(C,K){
   // ── إظهار وإخفاء الستارة واللوجو والشريط ──
   const PART={ban:()=>$('ban'),logo:()=>$('bug'),bar:()=>document.querySelector('.L,.bar')},held={};
   const shown=k=>{const e=PART[k]();return !!e&&!e.classList.contains('out')};
-  function vis(k,on,first){const e=PART[k]();if(e){if(!first)e.classList.add('go');e.classList.toggle('out',!on)}}
+  // الصور والكلام بالدور: كل ظهور بييجي بحاجة جديدة
+  const SL={ban:C.banS,logo:C.logoS},si={...C.si},ai={ban:0,logo:0};
+  let info0=null,lg0=null;
+  function drawSlide(k){
+    const n=SL[k].length,i=si[k]%n,x=SL[k][i],e=PART[k]();if(!e)return;
+    if(k==='ban'){
+      if(!info0)return;
+      const d=now(),ny=d.getMonth()===11&&d.getDate()===31,c=(x.text||'').split('|').map(s=>s.trim()),f=info0.feast;
+      const auto=i===0&&!c[0];
+      // ليلة رأس السنة بتعرض السنة الجديدة
+      $('bt').textContent=auto?info0.occ||info0.title:c[0];$('by').textContent=auto?K.AR(d.getFullYear()+(ny?1:0)):c[1]||'';
+      $('bt').style.display=$('bt').textContent?'':'none';$('by').style.display=$('by').textContent?'':'none';
+      const img=i===0&&f&&/^data:/.test(f.img)?f.img:x.img;
+      e.classList.toggle('only',i===0&&C.banOnly);
+      loadImg(img,s=>{if(si.ban%n!==i)return;$('bi').style.backgroundImage=s?'url("'+s+'")':'';e.classList.toggle('hasimg',!!s);fitBan()});fitBan();
+    }else{
+      const l=e.querySelector('.lg'),v=e.querySelector('.lv');
+      if(!lg0)lg0={c:l.className,h:l.innerHTML,s:l.getAttribute('style')||''};
+      if(i===0||!x.img){l.className=lg0.c;l.innerHTML=lg0.h;l.setAttribute('style',lg0.s)}
+      else{l.className=lg0.c.replace(' def','');l.innerHTML='';l.style.backgroundImage='url("'+x.img+'")'}
+      if(v)v.textContent=x.text||C.liveText;
+    }
+  }
+  function turn(k){if(SL[k]&&SL[k].length>1){si[k]=(si[k]+1)%SL[k].length;drawSlide(k)}}
+  function vis(k,on,first){
+    const e=PART[k]();if(!e)return;
+    if(!first){
+      e.classList.add('go');
+      if(on&&e.classList.contains('out')&&C.anims[k]){
+        const A=C.anims[k];turn(k);e.classList.remove('a-'+A[ai[k]%A.length],'chg','chi');ai[k]++;e.classList.add('a-'+A[ai[k]%A.length]);
+      }
+    }
+    e.classList.toggle('out',!on);
+  }
+  // من غير تكرار: بيتبدلوا وهما ظاهرين
+  function swapIn(k){
+    const e=PART[k]();if(!e||e.classList.contains('out')||SL[k].length<2)return;
+    e.classList.add('go');e.classList.remove('chi');e.classList.add('chg');
+    setTimeout(()=>{turn(k);e.classList.remove('chg');if(!e.classList.contains('out'))e.classList.add('chi');setTimeout(()=>e.classList.remove('chi'),1100)},420);
+  }
+  function demo(k){vis(k,false);setTimeout(()=>{vis(k,true);if(C.auto[k]&&!held[k])wait(k,true)},1500);clearTimeout(tm[k])}
   // تلقائي: كل جزء ليه مدة ظهور ومدة اختفاء، ويقف أول ما حد يتحكم فيه بإيده (R يرجّعه)
   const tm={},MOVE={on:1800,off:1200}; // وقت الحركة نفسها، فوق المدة المختارة
   function wait(k,on){clearTimeout(tm[k]);tm[k]=setTimeout(()=>{if(!held[k])flip(k,!on)},C.auto[k][on?0:1]*1000+MOVE[on?'on':'off'])}
@@ -503,28 +546,22 @@ function tickerRuntime(C,K){
   function extras(x){
     const d=now(),md=(d.getMonth()+1)*100+d.getDate();occNow=x.occ;
     root.classList.toggle('xmas',C.decor&&(md>=1225||md<=107));
-    if($('ban')){
-      const c=C.bannerText.split('|').map(s=>s.trim());
-      $('bt').textContent=c[0]||x.occ||x.title;
-      // ليلة رأس السنة بتعرض السنة الجديدة
-      $('by').textContent=c[0]?(c[1]||''):K.AR(d.getFullYear()+(md===1231?1:0));
-      $('by').style.display=$('by').textContent?'':'none';
-      loadImg((x.feast&&/^data:/.test(x.feast.img)&&x.feast.img)||C.bannerImg,s=>{$('bi').style.backgroundImage=s?'url("'+s+'")':'';$('ban').classList.toggle('hasimg',!!s);fitBan()});
-      fitBan();
-    }
+    info0=x;drawSlide('ban');
     if($('md'))loadImg(C.cardImg||C.logo,s=>{$('md').style.backgroundImage=s?'url("'+s+'")':'';$('md').classList.toggle('has',!!s)});
   }
   function fitBan(){if($('bt')&&$('ban').classList.contains('velvet'))fitH($('bt'),maxH($('bt')))}
   function startPanels(){
     C.hid.forEach(k=>vis(k,false,true));
     addEventListener('keydown',e=>{const c={KeyB:'ban',KeyL:'logo',KeyS:'bar',KeyA:'all',KeyR:'auto',KeyN:'name',KeyT:'text',ArrowLeft:'next',ArrowRight:'prev',KeyH:'hide',Escape:'hide'}[e.code];if(c){e.preventDefault();cmd(c)}});
-    addEventListener('message',e=>{if(e.data&&e.data.ticker)cmd(e.data.ticker,e.data.i,e.data.on)});
+    addEventListener('message',e=>{if(!e.data)return;if(e.data.demo)demo(e.data.demo);if(e.data.slide){si[e.data.slide]=e.data.i;drawSlide(e.data.slide)}if(e.data.ticker)cmd(e.data.ticker,e.data.i,e.data.on)});
     // في OBS (Interact): دوسة على الستارة أو اللوجو أو الشريط بتخفيه، ودوسة على مكانه بترجّعه
     if(!C.preview)addEventListener('click',e=>{
       const x=e.clientX/innerWidth,y=e.clientY/innerHeight;
       cmd(y>.84?'bar':y<.36&&x>.78?'ban':y<.3&&x<.2?'logo':'');
     });
+    drawSlide('logo');
     Object.keys(C.auto).forEach(k=>wait(k,true));
+    ['ban','logo'].forEach(k=>{if(SL[k].length>1)setInterval(()=>{if(!C.auto[k]||held[k])swapIn(k)},C.swap[k]*1000)});
     if(!$('pan'))return;
     if(C.open){manual=true;panel(C.open,C.openI)}
     // تلقائي: يظهر ١٢ ثانية كل ٤٥ ثانية، ويقف أول ما حد يتحكم بإيده
@@ -611,6 +648,17 @@ const TORN=(()=>{
 })();
 const rem=n=>+(n/10).toFixed(2)+'rem';
 
+// شكل الراية: قماش بديل مشقوق، وإطار دهبي ماشي مع القص
+const PENNANT=(()=>{
+  const u=b=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" preserveAspectRatio="none">'+b+'<\/svg>')+'")',d='M0 0H100V150L50 128L0 150Z';
+  return{fill:u('<path d="'+d+'"/>'),edge:u('<path d="'+d+'" fill="none" stroke="#000" stroke-width="5"/>')};
+})();
+const BANS={side:'حافة دهبية',velvet:'شراشيب',pen:'راية',icn:'أيقونة بعقد',parch:'مخطوطة',thea:'ستارة مسرح',pill:'كبسولة'};
+const ANIMS={nat:'الأصلية',drop:'تنزل وتنط',swing:'تتمرجح',flip:'تتقلب',slide:'من الجنب',iris:'دايرة بتفتح',light:'نور',mix:'كل مرة حركة'};
+// الحركات اللي هتتلعب بالدور
+const animsOf=(a,b)=>{const nat=b==='icn'||b==='pill'?'drop':'nat';return a==='mix'?[...new Set([nat,'swing','iris','drop','flip','light','slide'])]:[!ANIMS[a]||a==='nat'?nat:a]};
+const hasBanImg=p=>!!p.bannerImg||(p.banMore||[]).some(x=>x.img)||feasts.some(f=>/^data:/.test(f.img||''));
+
 function extrasCSS(p){
   const paper=layoutOf(p)==='scroll';
   return `
@@ -655,10 +703,65 @@ function extrasCSS(p){
 .velvet .cx{width:3.4rem;height:3.4rem;color:var(--ac);flex-shrink:0}
 .velvet .bt{font-size:3.5rem;max-height:10.4rem}.velvet .by{font-size:2.3rem;line-height:1;border-top:.15rem solid var(--ac);padding:.9rem 2rem 0}
 .bi{display:none;width:100%;flex:1;min-height:0;background:center/contain no-repeat}
-.hasimg .bi{display:block}.velvet.hasimg .cx{display:none}.velvet.hasimg{width:22rem}.velvet.hasimg .cl{height:32rem}.velvet.hasimg .bt{font-size:2.9rem;max-height:8.6rem}
+.hasimg .bi{display:block}.velvet.hasimg .cx{display:none}
 .pill{top:4.8rem;display:flex;align-items:center;gap:1.4rem;padding:1rem 2.6rem;border-radius:6rem;border:.3rem solid var(--ac);background:linear-gradient(180deg,var(--b1),var(--b2));animation:pop .9s .3s cubic-bezier(.16,1,.3,1) both}
 .pill .cx{width:4.4rem;height:4.4rem;color:var(--ac)}.pill .bt{font-size:3.2rem;max-height:none;white-space:nowrap}.pill .by{font-size:2.4rem;padding-top:.4rem}
 .pill .bi{width:6rem;height:6rem;flex:none}.pill.hasimg .cx{display:none}
+/* ── أشكال الستارة ── */
+.velvet.tall{width:22rem}.velvet.tall .cl{height:32rem}.velvet.tall .bt{font-size:2.9rem;max-height:8.6rem}
+.velvet.tall:not(.hasimg) .cx{width:7rem;height:7rem}.velvet.tall:not(.hasimg) .bt{font-size:3.6rem;max-height:16rem}
+/* راية بديل مشقوق */
+.pen .cl{padding-bottom:6.4rem;-webkit-mask:${PENNANT.fill} 0 0/100% 100%;mask:${PENNANT.fill} 0 0/100% 100%}
+.pen .cl::after{top:0;height:auto;border:0;background:var(--ac);-webkit-mask:${PENNANT.edge} 0 0/100% 100%;mask:${PENNANT.edge} 0 0/100% 100%}
+.velvet.pen.tall .cl{height:35rem}
+/* أيقونة بعقد متعلقة بسلسلة */
+.icn{padding-top:5rem}
+.icn::before{top:0;left:50%;right:auto;width:9rem;height:9rem;margin-left:-4.5rem;border-radius:0;background:none;border:.35rem solid var(--ac);border-right:0;border-bottom:0;transform:translateY(1.9rem) rotate(45deg);z-index:0}
+.icn .cl{z-index:1;padding:3.4rem 1.8rem 2rem;border:.6rem solid var(--ac);border-radius:11rem 11rem 1.4rem 1.4rem;background:radial-gradient(ellipse at 50% 35%,rgba(255,240,200,.28),transparent 70%),linear-gradient(180deg,var(--ban),var(--b2));box-shadow:inset 0 0 0 .5rem var(--b2),inset 0 0 0 .7rem var(--ac)}
+.icn .cl::after{display:none}.velvet.icn.tall .cl{height:33rem}
+/* مخطوطة متعلقة بعمودين */
+.parch .cl{color:#3a1c12;padding:3.6rem 2rem 3rem;border-radius:0;background:radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.65),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(120,80,20,.35),transparent 60%),#f1e2c0;box-shadow:inset 1.2rem 0 1.4rem -1rem rgba(90,55,10,.5),inset -1.2rem 0 1.4rem -1rem rgba(90,55,10,.5)}
+.parch .cl::after{display:none}.parch .by{color:var(--ban)}.parch .cx{color:var(--ban)}
+.parch::before,.parch .foot{height:2.6rem;border-radius:1.3rem;left:-1.4rem;right:-1.4rem;background:linear-gradient(90deg,var(--ac) 0 1.5rem,transparent 1.5rem calc(100% - 1.5rem),var(--ac) calc(100% - 1.5rem)),linear-gradient(180deg,rgba(0,0,0,.4),rgba(255,255,255,.4) 35%,transparent 60%,rgba(0,0,0,.5)),var(--ban)}
+.foot{display:none}.parch .foot{display:block;position:absolute;z-index:3;top:calc(100% - 1.3rem)}
+/* مسرح: ستارتين بيتفتحوا */
+.thea .cl{padding:3rem 3.6rem 2.2rem;background:radial-gradient(ellipse 75% 60% at 50% 38%,rgba(255,226,160,.5),transparent),var(--b2);border:.4rem solid var(--ac);border-top:0}
+.thea .cl::after{display:none}.velvet.thea.tall{width:27rem}
+.dr{display:none}.thea .dr{display:block;position:absolute;z-index:2;top:0;bottom:0;width:51%;border-bottom:.9rem solid var(--ac);background:repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(255,255,255,.14) 1.4rem,rgba(0,0,0,.42) 3rem),var(--ban)}
+.dr.r{right:0;transform-origin:100% 0;transform:scaleX(.2)}.dr.l{left:0;transform-origin:0 0;transform:scaleX(.2)}
+.thea.a-nat .cl{animation:none}.thea.a-nat .dr{animation:draw 1.3s .75s cubic-bezier(.6,0,.2,1) both}@keyframes draw{from{transform:scaleX(1)}}
+.thea.a-nat{animation:i-down .7s .1s cubic-bezier(.2,.9,.3,1) both}@keyframes i-down{from{transform:translateY(-115%)}}
+.thea.a-nat.out{animation:o-up .5s .75s ease-in both}.thea.a-nat.out .cl{animation:none}
+.thea.a-nat.out .dr{animation:shut .7s cubic-bezier(.6,0,.2,1) both}@keyframes shut{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+.parch.a-nat .foot{animation:rbd 1.2s .55s cubic-bezier(.22,1,.36,1) both}@keyframes rbd{from{top:0}}
+.parch.a-nat.out .foot{animation:rbu .8s .1s cubic-bezier(.6,0,.8,.3) both}@keyframes rbu{to{top:0}}
+/* ── حركات الظهور والاختفاء (للستارة واللوجو) ── */
+.ban:not(.a-nat) .cl{animation:sway 7s 2.2s ease-in-out infinite}.ban.out:not(.a-nat) .cl{animation:none}
+.bug:not(.a-nat) .lg{animation:float 6s 1.8s ease-in-out infinite}.bug:not(.a-nat) .lv,.bug.out:not(.a-nat) .lg{animation:none}
+.ban{--dx:150%;--sw:70deg}.bug{--dx:-170%;--sw:-70deg}
+:is(.ban,.bug).a-drop{animation:i-drop 1.3s .2s both}
+@keyframes i-drop{0%{transform:translateY(-125%);animation-timing-function:cubic-bezier(.5,0,.9,.6)}45%{transform:none;animation-timing-function:ease-out}62%{transform:translateY(-9%);animation-timing-function:ease-in}78%{transform:none;animation-timing-function:ease-out}88%{transform:translateY(-2.5%);animation-timing-function:ease-in}}
+:is(.ban,.bug).a-drop.out{animation:o-up .7s cubic-bezier(.5,-.3,.8,.4) both}@keyframes o-up{to{transform:translateY(-130%)}}
+:is(.ban,.bug).a-swing{transform-origin:50% 0;animation:i-swing 1.8s .1s both}
+@keyframes i-swing{0%{transform:rotate(var(--sw)) translateY(-40%);opacity:0}30%{transform:rotate(calc(var(--sw)*-.25));opacity:1}50%{transform:rotate(calc(var(--sw)*.14))}68%{transform:rotate(calc(var(--sw)*-.07))}84%{transform:rotate(calc(var(--sw)*.03))}}
+:is(.ban,.bug).a-swing.out{animation:o-swing .8s ease-in both}@keyframes o-swing{25%{transform:rotate(calc(var(--sw)*-.12))}to{transform:rotate(var(--sw)) translateY(-60%);opacity:0}}
+:is(.ban,.bug).a-flip{transform-origin:50% 0;animation:i-flip 1.2s .2s cubic-bezier(.2,.9,.3,1.25) both}@keyframes i-flip{from{transform:perspective(90rem) rotateX(-100deg);opacity:0}30%{opacity:1}to{transform:perspective(90rem) rotateX(0)}}
+:is(.ban,.bug).a-flip.out{animation:o-flip .7s ease-in both}@keyframes o-flip{from{transform:perspective(90rem) rotateX(0)}70%{opacity:1}to{transform:perspective(90rem) rotateX(-100deg);opacity:0}}
+:is(.ban,.bug).a-slide{animation:i-slide 1.1s .2s cubic-bezier(.16,1,.3,1) both}@keyframes i-slide{from{transform:translateX(var(--dx))}}
+:is(.ban,.bug).a-slide.out{animation:o-slide .7s cubic-bezier(.6,-.2,.8,.4) both}@keyframes o-slide{to{transform:translateX(var(--dx))}}
+:is(.ban,.bug).a-iris{animation:i-iris 1.2s .2s cubic-bezier(.5,0,.2,1) both}@keyframes i-iris{from{clip-path:circle(0 at 50% 45%)}to{clip-path:circle(150% at 50% 45%)}}
+:is(.ban,.bug).a-iris.out{animation:o-iris .8s cubic-bezier(.5,0,.6,1) both}@keyframes o-iris{from{clip-path:circle(90% at 50% 45%)}to{clip-path:circle(0 at 50% 45%)}}
+:is(.ban,.bug).a-light{animation:i-light 1.3s .2s ease-out both}@keyframes i-light{from{opacity:0;transform:scale(1.3);filter:drop-shadow(0 0 5rem #ffe6a3)}50%{opacity:1;filter:drop-shadow(0 0 3rem #ffe6a3)}}
+:is(.ban,.bug).a-light.out{animation:o-light .8s ease-in both}@keyframes o-light{50%{opacity:1;filter:drop-shadow(0 0 3rem #ffe6a3)}to{opacity:0;transform:scale(1.25);filter:drop-shadow(0 0 5rem #ffe6a3)}}
+/* ── تبديل الصورة والكلام وهي ظاهرة ── */
+.bi,.bt,.by,.cl>.cx,.pill>.cx{transition:none}
+.chg .bi,.chg .cl>.cx,.chg.pill>.cx{animation:c-out .4s ease-in both}@keyframes c-out{to{clip-path:circle(0);transform:scale(.8)}}
+.chg .bt,.chg .by{animation:t-out .35s ease-in both}@keyframes t-out{to{transform:translateY(1.4rem);opacity:0}}
+.chi .bi,.chi .cl>.cx,.chi.pill>.cx{animation:c-in .8s cubic-bezier(.2,.9,.3,1) both}@keyframes c-in{from{clip-path:circle(0);transform:scale(.8)}to{clip-path:circle(100%)}}
+.chi .bt{animation:t-in .6s .2s cubic-bezier(.2,.9,.3,1) both}.chi .by{animation:t-in .6s .32s cubic-bezier(.2,.9,.3,1) both}@keyframes t-in{from{transform:translateY(1.6rem);opacity:0}}
+.bug.chg:not(.out) .lg{animation:l-out .4s ease-in both}@keyframes l-out{to{transform:rotateY(90deg)}}
+.bug.chi:not(.out) .lg{animation:l-in .6s cubic-bezier(.2,.9,.3,1) both}@keyframes l-in{from{transform:rotateY(-90deg)}}
+.bug.chg:not(.out) .lv{animation:close .35s ease-in both}.bug.chi:not(.out) .lv{animation:open .5s .3s cubic-bezier(.22,1,.36,1) both}
 .spr{display:none;position:absolute;pointer-events:none}.xmas .spr{display:block}
 .velvet .spr{width:14rem;left:-8.6rem;bottom:-4rem;z-index:3}.pill .spr{width:9rem;left:-4.4rem;top:-3.4rem}
 .pan{position:fixed;left:6rem;right:6rem;bottom:${rem(stripH(p)+30)};direction:rtl;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
@@ -693,9 +796,9 @@ const partsOf=p=>layoutOf(p)==='classic'?[]:Object.keys(PARTS).filter(k=>
 function extrasBody(p,part){
   const has=(...k)=>!part||k.includes(part);
   const logo=G.logo?`<div class="lg${p.logoRound?' rnd':''}" style="background-image:url('${esc(G.logo)}')"></div>`:`<div class="lg def">${CROSS}</div>`;
-  const b=p.banner??'side',inner=`${CROSS}<div class="bi" id="bi"></div><div class="bt" id="bt"></div><div class="by" id="by"></div>`;
-  return (has('logo')&&p.showLogo!==false?`<div class="bug" id="bug">${logo}${p.showLive?`<div class="lv${p.liveStyle==='pill'?'':' rb'}">${esc(p.liveText||'مباشر')}</div>`:''}</div>`:'')
-    +(!has('ban')||b==='none'?'':`<div class="bz"><div class="ban ${b==='pill'?'pill':b==='side'?'velvet side':'velvet'}${p.banOnly?' only':''}" id="ban">${b==='pill'?inner:`<div class="cl">${inner}</div>`}${SPRIG}</div></div>`)
+  const b=p.banner??'side',inner=`${CROSS}<div class="bi" id="bi"></div><div class="bt" id="bt"></div><div class="by" id="by"></div>`,kind=BANS[b]?b:'side',ba=animsOf(p.banAnim,kind)[0],la=animsOf(p.logoAnim)[0];
+  return (has('logo')&&p.showLogo!==false?`<div class="bug a-${la}" id="bug">${logo}${p.showLive?`<div class="lv${p.liveStyle==='pill'?'':' rb'}">${esc(p.liveText||'مباشر')}</div>`:''}</div>`:'')
+    +(!has('ban')||b==='none'?'':`<div class="bz"><div class="ban ${kind==='pill'?'pill':'velvet '+kind}${kind!=='pill'&&hasBanImg(p)?' tall':''} a-${ba}" id="ban">${b==='pill'?inner:`<div class="cl">${inner}<i class="dr r"></i><i class="dr l"></i></div><i class="foot"></i>`}${SPRIG}</div></div>`)
     +(!has('name','text')?'':`<div class="pan" id="pan"><div class="nm"><div class="md" id="md">${CROSS}</div><div class="pp"><div class="tg" id="tg"></div><div class="nn" id="nn"></div><div class="ns" id="ns"></div></div>${SPRIG}</div>
 <div class="tp"><div class="th"><span id="rub"></span><span id="toc"></span></div><div class="tb" id="tb"><div id="ar"></div><div id="co"></div></div></div></div>`);
 }
@@ -709,7 +812,7 @@ const parseSlides=s=>Array.isArray(s)?s.filter(o=>o.ar.trim()||o.co.trim()):(s||
 }).filter(o=>o.ar||o.co);
 
 // اللي ظاهر دلوقتي على شاشة المعاينة
-let monMode='',monI=0,monVis={ban:true,logo:true,bar:true},monHeld={},autoVis={};
+let monMode='',monI=0,monVis={ban:true,logo:true,bar:true},monHeld={},autoVis={},monSl={ban:0,logo:0};
 const monSend=()=>document.getElementById('fr-mon').contentWindow.postMessage({ticker:monMode||'hide',i:monI},'*');
 // رفع صورة: بتتصغّر وتتحفظ جوه الشريط نفسه
 function readImg(f,done){
@@ -932,7 +1035,10 @@ function buildTickerHTML(p,preview,part){
     segs:p.segments||[],feasts,
     cross:['scroll','capsule'].includes(layoutOf(p))?CROSS:'',
     cards:part==='text'?[]:parseCards(p.cards),slides:part==='name'?[]:parseSlides(p.slides),cardAuto:!!p.cardAuto,decor:p.decor!==false,
-    bannerText:p.bannerText||'',bannerImg:p.bannerImg||'',cardImg:p.cardImg||'',logo:G.logo||'',// الكارت لما يبقى ملف لوحده بيظهر على طول، والعين في OBS هي اللي بتخفيه
+    banS:[{text:p.bannerText||'',img:p.bannerImg||''},...(p.banMore||[]).filter(x=>x.img||x.text.trim())],banOnly:!!p.banOnly,
+    logoS:[{text:'',img:''},...(p.logoMore||[]).filter(x=>x.img||x.text.trim())],liveText:p.liveText||'مباشر',si:preview?{...monSl}:{ban:0,logo:0},
+    anims:{ban:animsOf(p.banAnim,p.banner),logo:animsOf(p.logoAnim)},swap:{ban:Math.max(3,+p.banSwap||6),logo:Math.max(3,+p.logoSwap||6)},
+    cardImg:p.cardImg||'',logo:G.logo||'',// الكارت لما يبقى ملف لوحده بيظهر على طول، والعين في OBS هي اللي بتخفيه
     open:preview?monMode:part==='text'||(part==='name'&&!p.cardAuto)?part:'',openI:preview?monI:0,
     preview:!!preview,hid:preview?Object.keys(monVis).filter(k=>!monVis[k]):[],auto:Object.fromEntries([['ban',p.banAuto,p.banOn,p.banOff],['logo',p.logoAuto,p.logoOn,p.logoOff]].filter(a=>a[1]&&!(preview&&monHeld[a[0]])).map(a=>[a[0],[a[2],a[3]].map(n=>Math.max(1,+n||5))]))
   };
@@ -1008,10 +1114,11 @@ function go(k){
   sec=k;if(k in monVis&&!monVis[k])live(k);if(k==='words'&&!monVis.bar)live('bar');
   // الكارت بيظهر على الشاشة طول ما إنت بتعدّل فيه
   const m=k==='name'||k==='text'?k:'';
-  curItem=0;if(m!==monMode){monMode=m;monI=0;monSend()}
+  monSl={ban:0,logo:0};curItem=0;if(m!==monMode){monMode=m;monI=0;monSend()}
   drawNav();drawPanel();$id('panel').scrollTop=0;
 }
 function openProg(id){
+  monSl={ban:0,logo:0};
   monHeld={};monVis={ban:true,logo:true,bar:true};
   curProg=id;const p=P();p.cards=[].concat(parseCards(p.cards));p.slides=[].concat(parseSlides(p.slides));p.design=p.design||{};
   monI=0;drawNav();drawPanel();drawPrev(true)}
@@ -1044,6 +1151,34 @@ const cycle=k=>{
     +(p[k+'Auto']?`<div class="two">${n(k+'On','ظاهر (ثانية)')}${n(k+'Off','مخفي (ثانية)')}</div>`:'');
 };
 function setCycle(k,f,v){delete monHeld[k];monVis[k]=true;setR(f,v)}
+// اختيار الحركة، ودوسة عليها بتشغّلها على الشاشة
+const motion=k=>`<div class="f"><span class="lb">حركة الظهور والاختفاء</span><div class="cols">${Object.entries(ANIMS).map(([a,l])=>`<button aria-pressed="${(P()[k+'Anim']||'nat')===a}" onclick="setAnim('${k}','${a}')">${l}</button>`).join('')}</div><small>دوس على أي حركة تشوفها على الشاشة</small></div>`;
+function setAnim(k,a){
+  P()[k+'Anim']=a;delete monHeld[k];monVis[k]=true;drawPanel();clearTimeout(_pt);drawPrev();
+  $id('fr-mon').onload=()=>{$id('fr-mon').onload=null;setTimeout(()=>$id('fr-mon').contentWindow.postMessage({demo:k},'*'),350)};
+}
+// صور وكلام زيادة بيظهروا بالدور
+const moreList=(k,t,ph)=>`<div class="f"><span class="lb">${t}</span><small>${P()[k+'Auto']?'كل مرة يظهر، ييجي باللي بعده':'بيتبدلوا بالدور وهو ظاهر'}</small></div>`
+  +P()[k+'More'].map((x,i)=>`<div class="item" data-sl="${k}" data-n="${i}"><div class="two" style="grid-template-columns:76px 1fr;align-items:center">
+    <button type="button" class="drop" style="height:76px;padding:4px;font-size:13px" onclick="pickImg(v=>setMore('${k}',${i},'img',v,1))">${x.img?`<img src="${esc(x.img)}" alt="الصورة"/>`:'+ صورة'}</button>
+    <input type="text" aria-label="الكلام" placeholder="${ph}" value="${esc(x.text)}" oninput="setMore('${k}',${i},'text',this.value)"/></div>
+    <div class="row">${x.img?`<button class="b s" onclick="setMore('${k}',${i},'img','',1)">من غير صورة</button>`:''}<button class="b s del" onclick="delMore('${k}',${i})">امسح</button></div></div>`).join('')
+  +`<button class="b full" onclick="addMore('${k}')">+ صورة أو كلام تاني</button>`
+  +(P()[k+'More'].length&&!P()[k+'Auto']?field('يتبدل كل (ثانية)',`<input type="number" min="3" max="600" value="${P()[k+'Swap']}" onchange="set('${k}Swap',Math.min(600,Math.max(3,+this.value||6)))"/>`):'');
+// رقمها على الشاشة (الفاضي مابيتحسبش، والأساسية رقمها صفر)
+const slideNo=(k,i)=>P()[k+'More'].slice(0,i+1).filter(x=>x.img||x.text.trim()).length;
+function setMore(k,i,f,v,re){P()[k+'More'][i][f]=v;monSl[k]=slideNo(k,i);if(re){drawPanel();save()}refreshPrev()}
+function addMore(k){P()[k+'More'].push({img:'',text:''});drawPanel();const a=$id('panel').querySelectorAll('[data-sl] input');a[a.length-1]?.focus()}
+function delMore(k,i){P()[k+'More'].splice(i,1);monSl[k]=0;drawPanel();refreshPrev()}
+$id('panel').addEventListener('focusin',e=>{const t=e.target.closest('[data-sl]');if(!t)return;const k=t.dataset.sl,n=slideNo(k,+t.dataset.n);if(n!==monSl[k]){monSl[k]=n;$id('fr-mon').contentWindow.postMessage({slide:k,i:n},'*')}});
+// أشكال الستارة بصورتها الحقيقية
+const banPick=p=>`<div class="f"><span class="lb">شكل الستارة</span><div class="bans">${Object.entries(BANS).map(([k,l])=>`<button class="shape" aria-pressed="${p.banner===k}" onclick="setR('banner','${k}')"><span class="bth" data-b="${k}"><iframe tabindex="-1" scrolling="no" title="${l}"></iframe></span>${l}</button>`).join('')}</div></div>`;
+function drawBans(){
+  document.querySelectorAll('.bth').forEach(t=>{
+    const q={...P(),banner:t.dataset.b,banAuto:false,banMore:[],banAnim:'nat',banSize:100,decor:false},f=t.firstElementChild,k=t.clientWidth/310;
+    f.style.transform=`translateX(${-1565*k}px) scale(${k})`;setFrame(f,still(buildTickerHTML(q,true,'ban')));
+  });
+}
 const churchBtn=(val,fn)=>val===CHURCH_LOGO?'':`<div><button class="b s" onclick="(${fn})(CHURCH_LOGO)">حط لوجو مارمرقس</button></div>`;
 const title=(t,s='')=>`<div><h2>${t}</h2>${s?`<p>${s}</p>`:''}</div>`;
 // مربع صورة: دوس أو اسحب، والصورة بتظهر جواه
@@ -1112,10 +1247,10 @@ const PANELS={
     const on=p.banner!=='none';
     return title('الستارة','اللي نازلة من فوق على اليمين')
     +`<label class="sw"><span>إظهار الستارة</span><input type="checkbox" role="switch" ${on?'checked':''} onchange="setR('banner',this.checked?'side':'none')"/></label>`
-    +(on?cycle('ban')+imgBox('الصورة',p.bannerImg,"v=>setR('bannerImg',v)")+churchBtn(p.bannerImg,"v=>setR('bannerImg',v)")
+    +(on?banPick(p)+motion('ban')+cycle('ban')+imgBox('الصورة الأساسية',p.bannerImg,"v=>setR('bannerImg',v)")+churchBtn(p.bannerImg,"v=>setR('bannerImg',v)")
     +text('bannerText','الكلام','تلقائي حسب المناسبة','عشان تكتب سطر تاني حط | زي: رأس السنة | ٢٠٢٧')
     +(p.bannerImg?sw('banOnly','الصورة بس من غير كلام'):'')
-    +pick('الشكل',p.banner,[['side','حافة دهبية على الجنب'],['velvet','شراشيب من تحت'],['pill','كبسولة صغيرة']],"set('banner',this.value)")
+    +moreList('ban','صور وكلام تاني على الستارة','كل سنة وأنتم طيبين | ٢٠٢٧')
     +range('banSize','الحجم',70,160)
     +field('لون القماش',`<input type="color" value="${p.banColor||p.design.bgColor1||'#7c1220'}" oninput="set('banColor',this.value)"/>`)
     +(p.banColor?`<div><button class="b s" onclick="setR('banColor','')">رجّعه لون الشريط</button></div>`:''):'');
@@ -1124,9 +1259,10 @@ const PANELS={
     const on=p.showLogo!==false;
     return title('اللوجو','فوق على الشمال')
     +sw('showLogo','إظهار اللوجو','',1)
-    +(on?cycle('logo')+imgBox('صورة اللوجو',G.logo,'setLogo')+churchBtn(G.logo,'setLogo')+'<p class="note">الصورة بتظهر في كل البرامج. الأحسن PNG بخلفية شفافة.</p>'
+    +(on?motion('logo')+cycle('logo')+imgBox('صورة اللوجو',G.logo,'setLogo')+churchBtn(G.logo,'setLogo')+'<p class="note">الصورة بتظهر في كل البرامج. الأحسن PNG بخلفية شفافة.</p>'
     +range('logoSize','الحجم',8,24)
     +sw('logoRound','قص الصورة دايرة')
+    +moreList('logo','لوجو أو كلام تاني','كلام الشريط اللي تحته')
     +sw('showLive','شريط «مباشر» تحته','',1)
     +(p.showLive?text('liveText','كلام الشريط','مباشر')+pick('شكل الشريط',p.liveStyle,[['ribbon','مخطوطة'],['pill','كبسولة حمرا']],"set('liveStyle',this.value)"):''):'');
   },
@@ -1207,6 +1343,7 @@ function drawPanel(){
     :PANELS[sec](p);
   el.scrollTop=y;
   if(sec==='look')drawThumbs();
+  if(sec==='ban')drawBans();
   markItem();
 }
 
