@@ -1128,7 +1128,7 @@ function buildTickerHTML(p,preview,part){
     anims:{ban:animsOf(p.banAnim,p.banner),logo:animsOf(p.logoAnim)},swap:{ban:Math.max(3,+p.banSwap||6),logo:Math.max(3,+p.logoSwap||6)},
     cardImg:p.cardImg||'',logo:G.logo||'',// الكارت لما يبقى ملف لوحده بيظهر على طول، والعين في OBS هي اللي بتخفيه
     open:preview?monMode:part==='text'||(part==='name'&&!p.cardAuto)?part:'',openI:preview?monI:0,
-    preview:!!preview,hid:preview?Object.keys(monVis).filter(k=>!monVis[k]):[],auto:Object.fromEntries([['ban',p.banAuto,p.banOn,p.banOff],['logo',p.logoAuto,p.logoOn,p.logoOff]].filter(a=>a[1]&&!(preview&&monHeld[a[0]])).map(a=>[a[0],[a[2],a[3]].map(n=>Math.max(1,+n||5))]))
+    preview:!!preview,hid:preview?Object.keys(monVis).filter(k=>!monVis[k]):[],auto:Object.fromEntries([['ban',p.banAuto,p.banOn,p.banOff],['logo',p.logoAuto,p.logoOn,p.logoOff]].filter(a=>a[1]&&!(preview&&(monHeld[a[0]]||sec==='size'))).map(a=>[a[0],[a[2],a[3]].map(n=>Math.max(1,+n||5))]))
   };
   // \u003c عشان أي نص فيه < مايقفلش السكريبت
   const json=JSON.stringify(C).replace(/</g,'\\u003c');
@@ -1199,8 +1199,10 @@ function drawBrand(){
   $id('brand-name').textContent=G.church;
 }
 function go(k){
+  if(sec==='size'&&k!=='size')refreshPrev();
   sec=k;if(k in monVis&&!monVis[k])live(k);if(k==='words'&&!monVis.bar)live('bar');
   // الكارت بيظهر على الشاشة طول ما إنت بتعدّل فيه
+  if(k==='size'){fontFor='all';monVis.ban=monVis.bar=true;autoVis={};refreshPrev()}
   const m=k==='name'||k==='text'?k:'';
   monSl={ban:0,logo:0};curItem=0;if(m!==monMode){monMode=m;monI=0;monSend()}
   drawNav();drawPanel();$id('panel').scrollTop=0;
@@ -1285,7 +1287,15 @@ function setScheme(i){
   const [,c,a,b]=SCHEMES[i],p=P();p.color=c;Object.assign(p.design,{bgColor1:a,bgColor2:b});delete p.design.bg;
   refreshPrev();drawPanel();
 }
-let fontFor='fontBar'; // الخط اللي بيتختار دلوقتي
+const FONT_KEYS=['fontBar','fontBan','fontTitle'];
+let fontFor='all'; // الخط اللي بيتختار دلوقتي
+// الحاجة اللي بتغيّر خطها لازم تكون ظاهرة على الشاشة
+function pickFontFor(w){
+  fontFor=w;monMode=w==='fontTitle'&&parseCards(P().cards).length?'name':'';monI=0;monSend();
+  if(w==='fontBan'||w==='all')monVis.ban=true;if(w==='fontBar'||w==='all')monVis.bar=true;
+  drawLive();drawPanel();refreshPrev();
+}
+function setFont(k,f){(k==='all'?FONT_KEYS:[k]).forEach(x=>P()[x]=f);drawPanel();refreshPrev()}
 function resetSize(){const p=P(),L=LAYOUTS[layoutOf(p)];Object.assign(p,{barW:100,barB:null,banSize:100,banText:100,logoSize:16});Object.assign(p.design,{height:L.height,fontSize:L.fontSize});drawPanel();refreshPrev()}
 function setLayout(L){
   const p=P();p.design={...p.design,layout:L,height:LAYOUTS[L].height,fontSize:LAYOUTS[L].fontSize,clockPos:L==='scroll'?'right':'left'};p.barB=null;
@@ -1321,9 +1331,9 @@ const PANELS={
     const L=layoutOf(p),D=p.design,cl=L==='classic';
     // سلايدر بيبيّن رقمه وهو بيتحرك
     const sl=(l,v,a,b,fn,u,h='')=>`<div class="f"><span class="lb sl">${l}<output>${AR(v)}${u}</output></span><input type="range" aria-label="${l}" min="${a}" max="${b}" value="${v}" oninput="this.previousElementSibling.lastElementChild.textContent=AR(this.value)+'${u}';${fn}"/>${h?`<small>${h}</small>`:''}</div>`;
-    const W=[['fontBar','الشريط'],...(cl?[]:[['fontBan','الستارة'],['fontTitle','العناوين']])],k=W.some(w=>w[0]===fontFor)?fontFor:'fontBar',mx=maxFont(L,D.height||LAYOUTS[L].height);
-    const fonts=`<div class="f"><span class="lb">الخط</span><div class="tabs3">${W.map(([w,l])=>`<button aria-pressed="${w===k}" onclick="fontFor='${w}';drawPanel()">${l}</button>`).join('')}</div>
-      <div class="fonts">${Object.keys(FONTS).map(f=>`<button aria-pressed="${p[k]===f}" onclick="setR('${k}','${f}')"><span style='font-family:"${f}"'>مارمرقس ٢٠٢٧</span><small>${FONT_AR[f]}</small></button>`).join('')}</div></div>`;
+    const W=[...(cl?[]:[['all','الكل']]),['fontBar','الشريط'],...(cl?[]:[['fontBan','الستارة'],['fontTitle','الكارت']])],k=W.some(w=>w[0]===fontFor)?fontFor:W[0][0],isOn=f=>k==='all'?FONT_KEYS.every(x=>p[x]===f):p[k]===f,mx=maxFont(L,D.height||LAYOUTS[L].height);
+    const fonts=`<div class="f"><span class="lb">الخط</span><div class="tabs3">${W.map(([w,l])=>`<button aria-pressed="${w===k}" onclick="pickFontFor('${w}')">${l}</button>`).join('')}</div>${k==='fontTitle'?'<small>خط اسم المتكلم والعناوين. الكارت ظاهر دلوقتي على الشاشة عشان تشوفه.</small>':''}
+      <div class="fonts">${Object.keys(FONTS).map(f=>`<button aria-pressed="${isOn(f)}" onclick="setFont('${k}','${f}')"><span style='font-family:"${f}"'>مارمرقس ٢٠٢٧</span><small>${FONT_AR[f]}</small></button>`).join('')}</div></div>`;
     const seps=`<div class="f"><span class="lb">الفاصل بين الرسايل</span><div class="seps">${Object.entries(SEPS).map(([n,[l,h]])=>`<button aria-pressed="${p.sepStyle===n}" onclick="setR('sepStyle','${n}')"><span style="--g:${p.color}">${n==='logo'?`<img src="${esc(G.logo||CHURCH_LOGO)}" alt=""/>`:n==='text'?esc(p.sep||'•'):h}</span><small>${l}</small></button>`).join('')}</div></div>`+(p.sepStyle==='text'?text('sep','اكتب الفاصل','• أو ✦ أو —'):'');
     return title('المقاس والخط','حرّك وشوف على الشاشة فوراً')
     +fonts+seps
