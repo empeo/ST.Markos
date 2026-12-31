@@ -165,7 +165,7 @@ kbd{font:inherit;font-weight:700;color:var(--tx);border:1px solid var(--line);bo
   <div class="brand"><div id="brand-logo"></div><div><h1>شاشة البث</h1><p id="brand-name"></p></div></div>
   <div class="greet"><svg class="star" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-19L2.8-2.8 19 0 2.8 2.8 0 19-2.8 2.8-19 0-2.8-2.800Z"/><path d="M0-9L1.6-1.6 9 0 1.6 1.6 0 9-1.6 1.6-9 0-1.6-1.600Z" transform="rotate(45)"/></svg>
     <div><span id="gr-a"></span><strong id="gr-b"></strong></div></div>
-  <div class="act"><button class="b main" onclick="go('save')">تحميل لـ OBS</button><span class="saved">بيتحفظ لوحده</span></div>
+  <div class="act"><button class="b main" onclick="exportAllZip()">تحميل لـ OBS</button><span class="saved">بيتحفظ لوحده</span></div>
 </header>
 <nav id="progs" aria-label="البرامج"></nav>
 <main>
@@ -1421,10 +1421,10 @@ const PANELS={
   save(p){
     const parts=partsOf(p);
     return title('تحميل لـ OBS',`برنامج «${esc(p.name)}»`)
-    +(parts.length?`<div class="f"><span class="lb">كل جزء لوحده</span><small>تحرّك وتخفي كل جزء براحتك في OBS</small>
-      <div class="row">${parts.map(k=>`<button class="b" onclick="exportOne(${p.id},'${k}')">${PARTS[k]}</button>`).join('')}</div>
-      <button class="b main full" onclick="exportParts(${p.id})">حمّل الأجزاء كلها (${AR(parts.length)} ملفات)</button></div>
-    <div class="f"><span class="lb">أو كله في ملف واحد</span><button class="b full" onclick="exportOne(${p.id})">حمّل ملف واحد</button></div>`
+    +(parts.length?`<div class="f"><button class="b main full" onclick="exportAllZip()">حمّل كل حاجة (ملف مضغوط)</button><small>كليك يمين على الملف بعد ما ينزل، واختار Extract All. جواه كل جزء لوحده، ومعاهم ملف واحد فيه الكل.</small></div>
+    <div class="f"><span class="lb">أو جزء واحد بس</span>
+      <div class="row">${parts.map(k=>`<button class="b" onclick="exportOne(${p.id},'${k}')">${PARTS[k]}</button>`).join('')}</div></div>
+    <div class="f"><span class="lb">أو الشاشة كلها في ملف واحد</span><button class="b full" onclick="exportOne(${p.id})">حمّل ملف واحد</button></div>`
     :`<button class="b main full" onclick="exportOne(${p.id})">حمّل الشريط</button>`)
     +more('obs','إزاي أركّبه في OBS؟',`<ol><li>من Sources دوس + واختار Browser</li><li>علّم على Local file واختار الملف</li><li>اكتب Width ‏1920 وHeight ‏1080</li><li>علّم على Shutdown source when not visible</li></ol>`)
     +(parts.length?`<div class="f"><span class="lb">التحكم وقت البث</span><small>في OBS كليك يمين على المصدر واختار Interact. دوس على الستارة أو اللوجو أو الشريط يختفي بحركة، ودوس على مكانه يرجع. أو من الكيبورد:</small>
@@ -1546,7 +1546,9 @@ let _sv;
 window.addEventListener('pagehide',save);
 function download(text,name,type){
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));
-  a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  a.href=u;a.download=name;a.hidden=true;document.body.appendChild(a);a.click();
+  // مهلة طويلة: المتصفح ممكن يكون لسه بيسأل «تحفظ فين؟»
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},300000);
 }
 function backup(){download(snapshot(),'نسخة_الشرائط_'+iso(new Date())+'.json','application/json');toast('✔ تم حفظ النسخة')}
 function loadBackup(inp){
@@ -1566,11 +1568,34 @@ function resetAll(){
 function exportOne(pid,part){
   const p=programs.find(x=>x.id===pid);if(!p)return;
   download(buildTickerHTML(p,false,part),(p.name+(part?' '+PARTS[part]:'')).replace(/[\s\\/:*?"<>|]+/g,'_')+'.html','text/html');
-  toast('✔ تم تحميل '+(part?PARTS[part]+' — ':'')+p.name);
+  toast('التحميل بدأ: '+(part?PARTS[part]+' — ':'')+p.name);
 }
-function exportParts(pid){
-  const p=programs.find(x=>x.id===pid);if(!p)return;
-  partsOf(p).forEach((k,i)=>setTimeout(()=>exportOne(pid,k),i*400));
+// ملف مضغوط من غير مكتبات (تخزين بس) — تحميلة واحدة، فالمتصفح مايمنعهاش زي الملفات الكتير
+function makeZip(files){
+  const E=new TextEncoder(),T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0});
+  const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^c>>>8;return ~c>>>0};
+  const d=new Date(),tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dt=d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate();
+  const out=[],dir=[];let off=0,ds=0;
+  files.forEach(([name,txt])=>{
+    const n=E.encode(name),b=E.encode(txt),c=crc(b);
+    // 0x800 = الأسماء UTF-8 عشان العربي يظهر صح
+    const mid=v=>[[2,20],[2,0x800],[2,0],[2,tm],[2,dt],[4,c],[4,b.length],[4,b.length],[2,n.length],[2,0],...v];
+    const pack=f=>{const a=new Uint8Array(f.reduce((t,x)=>t+x[0],0)),v=new DataView(a.buffer);let p=0;f.forEach(([z,x])=>{z===2?v.setUint16(p,x,true):v.setUint32(p,x,true);p+=z});return a};
+    const h=pack([[4,0x04034b50],...mid([])]),e=pack([[4,0x02014b50],[2,20],...mid([[2,0],[2,0],[2,0],[4,0],[4,off]])]);
+    out.push(h,n,b);dir.push(e,n);off+=h.length+n.length+b.length;ds+=e.length+n.length;
+  });
+  const z=new Uint8Array(22),v=new DataView(z.buffer);
+  v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,ds,true);v.setUint32(16,off,true);
+  return new Blob([...out,...dir,z],{type:'application/zip'});
+}
+// زرار «تحميل لـ OBS»: كل حاجة في تحميلة واحدة
+function exportAllZip(){
+  const p=P(),parts=partsOf(p);go('save');
+  if(!parts.length)return exportOne(p.id);
+  const f=parts.map((k,i)=>[(i+1)+' - '+PARTS[k]+'.html',buildTickerHTML(p,false,k)]);
+  f.push(['الكل في ملف واحد.html',buildTickerHTML(p)]);
+  download(makeZip(f),(p.name||'شاشة البث').replace(/[\s\\/:*?"<>|]+/g,'_')+'_OBS.zip','application/zip');
+  toast('التحميل بدأ — فك الضغط وبعدها ضيف الملفات في OBS');
 }
 // ═══════════════════════════════════════
 // TOAST
